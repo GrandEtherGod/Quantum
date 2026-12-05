@@ -12,6 +12,11 @@ Trust semantics (read carefully):
   signature: the signature attests the chain head as of seal time, and the
   trust anchor remains local (the identity key lives on the same host as the
   database), exactly as with the hash chain itself.
+- The verifying key is pinned: a checkpoint row is only accepted when its
+  public key is the checkpointer's own key or one passed in
+  ``trusted_public_keys`` (for example, keys read from an off-host custody
+  store). A row re-signed with any other key, even validly, is ignored. The
+  public key stored in the row is never trusted on its own.
 - A checkpoint whose signature does not verify, or whose event_hash does not
   match the event stored at that seq (e.g. a checkpoint row transplanted from
   another database), is ignored and verification falls back to the full walk.
@@ -26,7 +31,7 @@ from __future__ import annotations
 
 import base64
 import sqlite3
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -47,6 +52,7 @@ class LedgerCheckpointer:
         interval: int = DEFAULT_CHECKPOINT_INTERVAL,
         sign: Callable[[bytes], bytes],
         public_key_b64: str,
+        trusted_public_keys: Iterable[str] = (),
     ):
         if interval < 1:
             raise ValueError("checkpoint interval must be >= 1")
@@ -54,6 +60,7 @@ class LedgerCheckpointer:
         self.interval = interval
         self._sign = sign
         self.public_key_b64 = public_key_b64
+        self.trusted_public_keys = frozenset({public_key_b64, *trusted_public_keys})
 
     def _checkpoint_body(self, seq: int, event_hash: str, merkle_root: str, recorded_at: str) -> dict[str, Any]:
         return {
@@ -109,6 +116,8 @@ class LedgerCheckpointer:
         return dict(row) if row else None
 
     def _signature_valid(self, row: dict[str, Any]) -> bool:
+        if row["public_key_b64"] not in self.trusted_public_keys:
+            return False
         body = self._checkpoint_body(
             row["seq"], row["event_hash"], row["merkle_root"], row["recorded_at"]
         )

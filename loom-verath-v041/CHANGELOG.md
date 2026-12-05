@@ -5,7 +5,13 @@
 - Added agent identity certificates in `agent_identity.py` (`AgentCertificateAuthority`): Ed25519 certificates binding an agent id to a key, IdentityScope, allowed actions and expiry, rooted in the pinned lineage key. See `docs/AGENT_IDENTITY.md`.
 - Delegation only narrows (actions, scope, expiry, depth), revocation cascades to descendants, agent private keys are never stored, and acting requires a signature from the certificate key.
 - `GovernedAgentLoop` accepts a `credential`; each step needs `step.<mode>` and is signed by the agent, and denial stops the loop fail-closed. `runtime.verify()` now checks every stored certificate.
-- Schema 5 adds the `agent_certificates` table. New CLI command `agent-cert` (issue, delegate, list, verify, revoke) and `agent --cert/--key`. Added 22 tests (suite: 143).
+- Schema 5 adds the `agent_certificates` table. New CLI command `agent-cert` (issue, delegate, list, verify, revoke) and `agent --cert/--key`. Added 22 tests (suite: 162).
+
+- Added off-host anchors in `anchors.py`: `seal()` appends an Ed25519-signed binding of the ledger tip (ledger id, genesis event hash, tip seq, event id and hash, event count, previous anchor hash) to a file custody store meant to live off the host, such as the `anchor-custody` repository. Anchors hold hashes and a public key only.
+- `verify()` checks every anchor, not just the latest: the custody hash chain, contiguous indices, signatures against trusted keys from custody, and each anchored tip against the ledger. Verdicts `VERIFIED-TO-ANCHOR`, `CHAIN-ONLY`, `ANCHOR MISMATCH` (including rollback below an anchored tip), `CHAIN INVALID`, `CUSTODY INVALID`; sealing refuses to extend a store that does not verify.
+- Signing goes through an `AnchorSigner` protocol (`LocalKeySigner` today) so the key can move to a cloud KMS without changing the anchor format.
+- Pinned verification keys: checkpoint and lineage verification no longer trust the public key stored in the row. A row re-signed with any other key is rejected (`invalid_signature` fallback for checkpoints, `untrusted_key` for lineage); extra keys can be passed explicitly.
+- New CLI commands `anchor-seal`, `anchor-verify` (exit 0/3/4/5 by verdict) and `anchor-status`. Added 19 tests (suite: 140).
 
 - Added the governed multi-step agent loop in `agent_loop.py` (`GovernedAgentLoop`): plan → act → observe → correct over bounded `runtime.run` sessions. See `docs/AGENT_LOOP.md`.
 - Planners only propose. `DeterministicPlanner` (offline) and `ModelPlanner` (any `ModelProvider`) steps are validated field by field; memory requests, unknown modes, oversized requests and over-limit steps are rejected and counted.

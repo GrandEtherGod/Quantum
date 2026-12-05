@@ -96,18 +96,10 @@ class LoomVerathRuntime:
 
     def _attach_checkpointer(self) -> LedgerCheckpointer:
         """Seal periodic Ed25519-signed ledger checkpoints with the identity key."""
-        import base64
-
-        from cryptography.hazmat.primitives import serialization
-
-        public_raw = self.identity.private_key.public_key().public_bytes(
-            encoding=serialization.Encoding.Raw,
-            format=serialization.PublicFormat.Raw,
-        )
         checkpointer = LedgerCheckpointer(
             self.database,
             sign=self.identity.private_key.sign,
-            public_key_b64=base64.b64encode(public_raw).decode("ascii"),
+            public_key_b64=self.identity.public_key_b64,
         )
         self.ledger.set_checkpointer(checkpointer)
         return checkpointer

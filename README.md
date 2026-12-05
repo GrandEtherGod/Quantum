@@ -259,7 +259,7 @@ record can be replayed; failures are listed beside successes by design.
 
 | Capability | State | Evidence |
 |---|---|---|
-| LOOM runtime v0.4.1 (session lifecycle, state, memory, ledger) | Built, tested | 105-test suite green, incl. indexed retrieval (5,000-episode search ≈344× faster than naive) and checkpointed ledger verification (≈412× faster) |
+| LOOM runtime v0.4.1 (session lifecycle, state, memory, ledger) | Built, tested | 121-test suite green, incl. indexed retrieval (5,000-episode search ≈344× faster than naive) and checkpointed ledger verification (≈412× faster) |
 | Terminal-state attestation harness | Built, tested | 24 seeded tasks (retail / banking / travel / insurance / consulting) with pre-declared required terminal states; 24/24 through the harness substrate **and** through the real LOOM ledger; tamper, skip, and false-claim executors all caught |
 | Held-out benchmark catalogue | Built | 40 procedurally generated tasks committed by SHA-256 + Merkle root; task bodies sealed off-repository; 3-run exposure budget per epoch (2 spent) |
 | Model-in-the-loop | **Live** | A frontier model (DeepSeek-V4-Pro) proposes candidates inside the governed runtime; runtime assigns all scores; first live governed run sealed and verified |
@@ -286,7 +286,9 @@ live model inside it — intelligence present, depth still to come.
 - All ten invariants currently stand at **INTEGRATION TESTED** on the gate
   ladder (§9); none is yet SECURITY REVIEWED, OBSERVABLE, or ACCEPTED.
 - Custody is single-host: the signer and both anchor stores live on one
-  machine. Off-host anchoring is the next sovereignty step.
+  machine. `loom_verath` now exports signed anchors to an off-host custody
+  store (`anchor-seal` / `anchor-verify`); moving the signing key to a cloud
+  KMS is the remaining step.
 - Multi-step planning is built but not yet measured: the governed agent loop
   (plan → act → observe → correct, see `loom-verath-v041/docs/AGENT_LOOP.md`)
   is offline-tested only. It has not run with a live model, and no

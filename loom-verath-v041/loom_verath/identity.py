@@ -3,7 +3,7 @@ from __future__ import annotations
 import base64
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
@@ -47,6 +47,15 @@ class IdentityLineage:
         self.private_key_path.write_bytes(encoded)
         self.private_key_path.chmod(0o600)
         return private_key
+
+    @property
+    def public_key_b64(self) -> str:
+        """Base64 of the raw Ed25519 public key for this runtime's identity."""
+        public_raw = self.private_key.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
+        return base64.b64encode(public_raw).decode("ascii")
 
     def attest(self, config_root: str, *, reason: str) -> dict[str, Any]:
         last = self.database.connection.execute(
@@ -118,7 +127,19 @@ class IdentityLineage:
             "config_root": row["config_root"],
         }
 
-    def verify(self) -> dict[str, Any]:
+    def verify(self, trusted_public_keys: Iterable[str] | None = None) -> dict[str, Any]:
+        """Verify the lineage chain and every record's signature.
+
+        The verifying key is pinned: each record must be signed by a key in
+        ``trusted_public_keys`` (default: this runtime's own identity key).
+        The public key stored in a record is never trusted on its own, so a
+        record re-signed with another key fails with ``untrusted_key``.
+        """
+        trusted = (
+            frozenset(trusted_public_keys)
+            if trusted_public_keys is not None
+            else frozenset({self.public_key_b64})
+        )
         rows = self.database.connection.execute("SELECT * FROM lineage ORDER BY seq").fetchall()
         expected_previous = GENESIS_HASH
         checked = 0
@@ -139,6 +160,13 @@ class IdentityLineage:
                     "checked": checked,
                     "failed_seq": row["seq"],
                     "reason": "lineage_hash_mismatch",
+                }
+            if row["public_key_b64"] not in trusted:
+                return {
+                    "valid": False,
+                    "checked": checked,
+                    "failed_seq": row["seq"],
+                    "reason": "untrusted_key",
                 }
             try:
                 public_key = Ed25519PublicKey.from_public_bytes(

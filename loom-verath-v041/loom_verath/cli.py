@@ -142,6 +142,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("verify", help="Verify ledger, lineage, state, and database")
     commands.add_parser("introspect", help="Show structured component state")
+    for name, text in (
+        ("anchor-seal", "Append a signed anchor for the ledger tip to an off-host custody store"),
+        ("anchor-verify", "Verify the ledger against every anchor in a custody store"),
+        ("anchor-status", "Summarize a custody store without opening the ledger"),
+    ):
+        anchor = commands.add_parser(name, help=text)
+        anchor.add_argument("--custody", required=True, help="Custody store directory")
+        anchor.add_argument("--ledger-id", required=True, help="Ledger name inside the store")
+        if name == "anchor-seal":
+            anchor.add_argument(
+                "--bootstrap-trust",
+                action="store_true",
+                help="Trust this runtime's key in an empty store (first seal only)",
+            )
 
     search = commands.add_parser("memory-search", help="Search encrypted episodic memory")
     search.add_argument("query", nargs="+")
@@ -260,6 +274,10 @@ def main(argv: list[str] | None = None) -> int:
                 server.serve_forever()
             finally:
                 server.server_close()
+        elif args.command == "anchor-status":
+            from .anchors import CustodyStore
+
+            _print(CustodyStore(args.custody, args.ledger_id).status())
         elif args.command == "site-guide":
             site_guide = SiteGuide()
             if args.export:
@@ -328,6 +346,23 @@ def main(argv: list[str] | None = None) -> int:
                 _print(runtime.replay(args.session_id))
             elif args.command == "verify":
                 _print(runtime.verify())
+            elif args.command == "anchor-seal":
+                from .anchors import CustodyStore, LocalKeySigner, seal
+
+                _print(
+                    seal(
+                        runtime.ledger,
+                        CustodyStore(args.custody, args.ledger_id),
+                        LocalKeySigner(runtime.identity.private_key),
+                        bootstrap_trust=args.bootstrap_trust,
+                    )
+                )
+            elif args.command == "anchor-verify":
+                from .anchors import CustodyStore, verify
+
+                verdict = verify(runtime.ledger, CustodyStore(args.custody, args.ledger_id))
+                _print(verdict)
+                return verdict["exit_code"]
             elif args.command == "memory-search":
                 _print(runtime.memory.search(" ".join(args.query), limit=args.limit))
             elif args.command == "crystallize":

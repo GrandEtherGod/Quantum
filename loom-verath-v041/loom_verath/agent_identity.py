@@ -127,7 +127,7 @@ class AgentCertificateAuthority:
     # -- trust anchor ---------------------------------------------------
     @property
     def anchor_public_key_b64(self) -> str:
-        return _raw_public(self.identity.private_key.public_key())
+        return self.identity.public_key_b64
 
     @property
     def kernel_id(self) -> str:
