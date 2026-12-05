@@ -18,6 +18,10 @@ keeping every authority boundary of the single-shot path:
 * Every plan, observation, correction and the final outcome is sealed in the
   Chrono-Scribe ledger under the loop id. Model output is recorded only as
   hashes, never as raw text.
+* Optionally the loop runs as a certified agent (see ``agent_identity``). The
+  certificate must allow ``agent.loop`` to start and ``step.<mode>`` for every
+  step, and the agent signs each step digest with its own key. A revoked,
+  expired or out-of-scope certificate stops the loop fail-closed.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ import uuid
 from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
+from .agent_identity import AgentCredential
 from .providers import ModelProvider, ProviderRequest
 from .utils import canonical_json, sha256_hex
 
@@ -51,6 +56,12 @@ MAX_GOAL_CHARS = 2000
 CEILING_STEPS = 12
 CEILING_CORRECTIONS_PER_STEP = 3
 CEILING_PLAN_STEPS = 8
+LOOP_ACTION = "agent.loop"
+
+
+def step_action(mode: str | None) -> str:
+    """Certificate action a step needs: ``step.analysis``, ``step.auto`` and so on."""
+    return f"step.{mode or 'auto'}"
 
 
 @dataclass(frozen=True)
@@ -110,6 +121,7 @@ class LoopResult:
     observations: list[Observation] = field(default_factory=list)
     stop_reason: str = ""
     ledger_hash: str = ""
+    agent_cert_id: str | None = None
 
     @property
     def session_ids(self) -> list[str]:
@@ -126,6 +138,7 @@ class LoopResult:
             "session_ids": self.session_ids,
             "stop_reason": self.stop_reason,
             "ledger_hash": self.ledger_hash,
+            "agent_cert_id": self.agent_cert_id,
         }
 
 
@@ -279,10 +292,29 @@ class GovernedAgentLoop:
         runtime: "LoomVerathRuntime",
         planner: Planner | None = None,
         limits: LoopLimits | None = None,
+        credential: AgentCredential | None = None,
     ):
         self.runtime = runtime
         self.planner = planner if planner is not None else DeterministicPlanner()
         self.limits = limits if limits is not None else LoopLimits()
+        self.credential = credential
+
+    # -- identity -------------------------------------------------------
+    def _certify(self, loop_id: str, action: str, digest: str) -> dict[str, Any] | None:
+        """Check the agent may take ``action`` and signed ``digest``; None when uncertified."""
+        if self.credential is None:
+            return None
+        verdict = self.runtime.agent_certs.verify_action(
+            self.credential.cert_id, action, digest, self.credential.sign(digest)
+        )
+        if not verdict["valid"]:
+            self.runtime.ledger.append(
+                "agent_certificate_denied",
+                {"cert_id": self.credential.cert_id, "action": action, "reason": verdict["reason"]},
+                session_id=loop_id,
+                actor="agent_loop",
+            )
+        return verdict
 
     # -- validation -----------------------------------------------------
     def _validate_steps(self, raw: list[Any]) -> tuple[list[PlanStep], dict[str, int]]:
@@ -371,6 +403,7 @@ class GovernedAgentLoop:
         ledger = self.runtime.ledger
         loop_id = f"loop-{uuid.uuid4()}"
         goal_hash = sha256_hex(goal)
+        cert_id = self.credential.cert_id if self.credential is not None else None
         ledger.append(
             "agent_loop_started",
             {
@@ -378,12 +411,16 @@ class GovernedAgentLoop:
                 "goal_length": len(goal),
                 "planner": self.planner.name,
                 "limits": asdict(self.limits),
+                "agent_cert_id": cert_id,
             },
             session_id=loop_id,
             actor=actor,
         )
         result = LoopResult(loop_id=loop_id, status="running", goal_hash=goal_hash,
-                            steps_executed=0, corrections=0)
+                            steps_executed=0, corrections=0, agent_cert_id=cert_id)
+        verdict = self._certify(loop_id, LOOP_ACTION, sha256_hex(f"{loop_id}:{goal_hash}"))
+        if verdict is not None and not verdict["valid"]:
+            return self._finish(result, "failed", "agent_certificate_denied")
 
         raw, record = self.planner.plan(goal[:MAX_GOAL_CHARS], self.limits)
         steps, rejections = self._validate_steps(raw)
@@ -408,6 +445,11 @@ class GovernedAgentLoop:
             if result.steps_executed >= self.limits.max_steps:
                 return self._finish(result, "incomplete", "step_budget_exhausted")
             step = steps[0]
+            step_hash = sha256_hex(canonical_json(step.to_dict()))
+            step_digest = sha256_hex(f"{loop_id}:{index}:{attempt}:{step_hash}")
+            verdict = self._certify(loop_id, step_action(step.mode), step_digest)
+            if verdict is not None and not verdict["valid"]:
+                return self._finish(result, "failed", "agent_certificate_denied")
             run_result = self.runtime.run(
                 step.request,
                 actor="agent_loop",
@@ -419,7 +461,12 @@ class GovernedAgentLoop:
             result.observations.append(observation)
             ledger.append(
                 "agent_step_observed",
-                {**observation.to_dict(), "step_hash": sha256_hex(canonical_json(step.to_dict()))},
+                {
+                    **observation.to_dict(),
+                    "step_hash": step_hash,
+                    "step_digest": step_digest,
+                    "agent_cert_id": cert_id,
+                },
                 session_id=loop_id,
                 actor="agent_loop",
             )

@@ -293,7 +293,10 @@ live model inside it — intelligence present, depth still to come.
   (plan → act → observe → correct, see `loom-verath-v041/docs/AGENT_LOOP.md`)
   is offline-tested only. It has not run with a live model, and no
   multi-step benchmark has been sealed, so the capability index is unchanged.
-- Identity certificates for agents are specified, not yet implemented.
+- Agent identity certificates are implemented locally (signed, scoped,
+  delegable, revocable; see `loom-verath-v041/docs/AGENT_IDENTITY.md`), but
+  their trust anchor is the same on-host lineage key, so they share the
+  single-host custody gap above.
 
 ---
 

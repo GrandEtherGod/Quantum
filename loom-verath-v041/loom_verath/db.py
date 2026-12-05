@@ -8,12 +8,13 @@ from typing import Iterator
 from .utils import utc_now
 
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 MIGRATIONS = {
     1: "baseline_runtime_schema",
     2: "research_registry",
     3: "review_gated_codepet_release",
     4: "blinded_token_index_and_ledger_checkpoints",
+    5: "agent_identity_certificates",
 }
 
 
@@ -134,6 +135,20 @@ CREATE TABLE IF NOT EXISTS ledger_checkpoints (
     signature_b64 TEXT NOT NULL,
     public_key_b64 TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS agent_certificates (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    cert_id TEXT UNIQUE NOT NULL,
+    agent_id TEXT NOT NULL,
+    issuer_cert_id TEXT,
+    body_json TEXT NOT NULL,
+    cert_hash TEXT UNIQUE NOT NULL,
+    signature_b64 TEXT NOT NULL,
+    issued_at TEXT NOT NULL,
+    not_after TEXT NOT NULL,
+    revoked_at TEXT,
+    revocation_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_agent_cert_agent ON agent_certificates(agent_id);
 """
 
 
