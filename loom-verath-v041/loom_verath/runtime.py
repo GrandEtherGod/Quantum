@@ -528,6 +528,7 @@ class LoomVerathRuntime:
                 "local_review_service",
                 "mechanic_acceptance_runner",
                 "bionemo_research_adapter",
+                "governed_agent_loop",
             ],
             "memory": self.memory.stats(),
             "active_capabilities": capability_count,

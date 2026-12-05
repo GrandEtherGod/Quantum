@@ -52,6 +52,16 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--approve", action="store_true", help="Record explicit user approval")
     run.add_argument("--importance", type=float, default=0.7)
 
+    agent = commands.add_parser(
+        "agent", help="Run a bounded multi-step plan, observe, correct loop (offline planner)"
+    )
+    agent.add_argument("goal", nargs="+", help="Goal text; steps split on newlines, ';' or 'then'")
+    agent.add_argument("--max-steps", type=int, default=6)
+    agent.add_argument("--max-corrections", type=int, default=1)
+
+    replay_loop = commands.add_parser("replay-loop", help="Replay every step session of a loop")
+    replay_loop.add_argument("loop_id")
+
     replay = commands.add_parser("replay", help="Deterministically replay a session")
     replay.add_argument("session_id")
 
@@ -220,6 +230,17 @@ def main(argv: list[str] | None = None) -> int:
                     importance=args.importance,
                 )
                 _print(result.to_dict())
+            elif args.command == "agent":
+                from .agent_loop import GovernedAgentLoop, LoopLimits
+
+                limits = LoopLimits(
+                    max_steps=args.max_steps, max_corrections_per_step=args.max_corrections
+                )
+                _print(GovernedAgentLoop(runtime, limits=limits).run(" ".join(args.goal)).to_dict())
+            elif args.command == "replay-loop":
+                from .agent_loop import replay_loop as _replay_loop
+
+                _print(_replay_loop(runtime, args.loop_id))
             elif args.command == "replay":
                 _print(runtime.replay(args.session_id))
             elif args.command == "verify":

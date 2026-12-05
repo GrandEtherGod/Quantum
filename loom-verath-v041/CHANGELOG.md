@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added the governed multi-step agent loop in `agent_loop.py` (`GovernedAgentLoop`): plan → act → observe → correct over bounded `runtime.run` sessions. See `docs/AGENT_LOOP.md`.
+- Planners only propose. `DeterministicPlanner` (offline) and `ModelPlanner` (any `ModelProvider`) steps are validated field by field; memory requests, unknown modes, oversized requests and over-limit steps are rejected and counted.
+- Observation is runtime-owned (status and artifact type against the step's declared expectation); correction and step budgets come from caller-owned `LoopLimits` with hard ceilings. Steps never carry user approval.
+- New ledger events `agent_loop_started`, `agent_plan_proposed`, `agent_step_observed`, `agent_plan_corrected`, `agent_loop_completed`; model output is sealed only as hashes. `replay_loop()` replays each step session.
+- New CLI commands `agent` and `replay-loop`. Added 10 tests (suite: 121).
+
 - Added an LLM bridge to ChatGPT and Claude in `providers.py`: `AnthropicMessagesProvider` (Claude Messages API) alongside the existing `OpenAICompatibleProvider` (ChatGPT), plus `chatgpt_provider()` and `claude_provider()` factories that pin the official API hosts and default credential env vars.
 - Factored the hardened external-call path into shared helpers (`_validate_provider_endpoint`, `_validate_provider_options`, `_post_json`): HTTPS-only allowlisted hosts, no redirects, no URL credentials/query/fragment, consent gate, credential env var, 2 MB response cap.
 - Bridge output remains untrusted: it flows through `ProviderProposalService` into an `awaiting_review` proposal with local revalidation and never grants approval or performs a write.
