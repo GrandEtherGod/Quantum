@@ -11,6 +11,10 @@ requires-python = ">=3.11"
 dependencies = ["cryptography>=41"]
 authors = [{name = "Joseph Conely (Axius Tenebris) / Axius Enterprises"}]
 
+[project.optional-dependencies]
+aws = ["boto3>=1.40"]
+gcp = ["google-cloud-kms>=3"]
+
 [project.scripts]
 loom-verath = "loom_verath.cli:main"
 

@@ -17,6 +17,31 @@ def _print(value: Any) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
 
 
+def _add_signer_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--signer",
+        choices=("local", "aws-kms", "gcp-kms"),
+        default="local",
+        help="Where the anchor signing key lives (default: this runtime's local key)",
+    )
+    parser.add_argument(
+        "--kms-key",
+        help="AWS KMS key id or ARN, or Google Cloud KMS cryptoKeyVersions name",
+    )
+    parser.add_argument("--aws-region", help="AWS region for --signer aws-kms")
+
+
+def _anchor_signer(args: argparse.Namespace, runtime: LoomVerathRuntime | None = None):
+    from .kms_signers import build_signer
+
+    return build_signer(
+        args.signer,
+        args.kms_key,
+        local_private_key=runtime.identity.private_key if runtime is not None else None,
+        region=args.aws_region,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="loom-verath",
@@ -79,8 +104,14 @@ def build_parser() -> argparse.ArgumentParser:
             anchor.add_argument(
                 "--bootstrap-trust",
                 action="store_true",
-                help="Trust this runtime's key in an empty store (first seal only)",
+                help="Trust the signer's key in an empty store (first seal only)",
             )
+            _add_signer_arguments(anchor)
+    anchor_pubkey = commands.add_parser(
+        "anchor-pubkey",
+        help="Print the anchor signer's public key, to add to trusted_keys.txt in custody",
+    )
+    _add_signer_arguments(anchor_pubkey)
 
     search = commands.add_parser("memory-search", help="Search encrypted episodic memory")
     search.add_argument("query", nargs="+")
@@ -199,6 +230,9 @@ def main(argv: list[str] | None = None) -> int:
                 server.serve_forever()
             finally:
                 server.server_close()
+        elif args.command == "anchor-pubkey" and args.signer != "local":
+            signer = _anchor_signer(args)
+            _print({"signer": args.signer, "public_key_b64": signer.public_key_b64})
         elif args.command == "anchor-status":
             from .anchors import CustodyStore
 
@@ -264,16 +298,19 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "verify":
                 _print(runtime.verify())
             elif args.command == "anchor-seal":
-                from .anchors import CustodyStore, LocalKeySigner, seal
+                from .anchors import CustodyStore, seal
 
                 _print(
                     seal(
                         runtime.ledger,
                         CustodyStore(args.custody, args.ledger_id),
-                        LocalKeySigner(runtime.identity.private_key),
+                        _anchor_signer(args, runtime),
                         bootstrap_trust=args.bootstrap_trust,
                     )
                 )
+            elif args.command == "anchor-pubkey":
+                signer = _anchor_signer(args, runtime)
+                _print({"signer": args.signer, "public_key_b64": signer.public_key_b64})
             elif args.command == "anchor-verify":
                 from .anchors import CustodyStore, verify
 
