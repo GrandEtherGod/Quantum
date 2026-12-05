@@ -28,6 +28,9 @@ class IsolatedTestRunner:
     reports that host filesystem and network isolation are not enforced.
     """
 
+    # Inside the --tmpfs /tmp mount: the read-only root bind has no /work to mount onto.
+    SANDBOX_MOUNT = "/tmp/work"
+
     def __init__(
         self,
         workspace: Path,
@@ -114,8 +117,8 @@ class IsolatedTestRunner:
             "--tmpfs", "/tmp",
             "--tmpfs", "/root",
             "--tmpfs", "/home",
-            "--bind", str(sandbox), "/work",
-            "--chdir", "/work",
+            "--bind", str(sandbox), self.SANDBOX_MOUNT,
+            "--chdir", self.SANDBOX_MOUNT,
             *limited,
         ]
         return wrapped, self.workspace
