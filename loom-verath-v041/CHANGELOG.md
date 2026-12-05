@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added agent identity certificates in `agent_identity.py` (`AgentCertificateAuthority`): Ed25519 certificates binding an agent id to a key, IdentityScope, allowed actions and expiry, rooted in the pinned lineage key. See `docs/AGENT_IDENTITY.md`.
+- Delegation only narrows (actions, scope, expiry, depth), revocation cascades to descendants, agent private keys are never stored, and acting requires a signature from the certificate key.
+- `GovernedAgentLoop` accepts a `credential`; each step needs `step.<mode>` and is signed by the agent, and denial stops the loop fail-closed. `runtime.verify()` now checks every stored certificate.
+- Schema 5 adds the `agent_certificates` table. New CLI command `agent-cert` (issue, delegate, list, verify, revoke) and `agent --cert/--key`. Added 22 tests (suite: 143).
+
 - Added the governed multi-step agent loop in `agent_loop.py` (`GovernedAgentLoop`): plan → act → observe → correct over bounded `runtime.run` sessions. See `docs/AGENT_LOOP.md`.
 - Planners only propose. `DeterministicPlanner` (offline) and `ModelPlanner` (any `ModelProvider`) steps are validated field by field; memory requests, unknown modes, oversized requests and over-limit steps are rejected and counted.
 - Observation is runtime-owned (status and artifact type against the step's declared expectation); correction and step budgets come from caller-owned `LoopLimits` with hard ceilings. Steps never carry user approval.

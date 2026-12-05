@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from .agent_identity import AgentCertificateAuthority
 from .bridge import BridgeContractRegistry
 from .capabilities import CapabilityBroker
 from .checkpoints import LedgerCheckpointer
@@ -60,6 +61,9 @@ class LoomVerathRuntime:
         )
         self.identity.ensure_baseline(self.config_root)
         self.checkpointer = self._attach_checkpointer()
+        self.agent_certs = AgentCertificateAuthority(
+            self.database, self.ledger, self.identity, self.state
+        )
         self.memory = ChrysalisMemory(self.data_dir, self.database, self.ledger)
         self.gates = FourGates()
         self.phitheta = PhiThetaEngine()
@@ -473,13 +477,15 @@ class LoomVerathRuntime:
     def verify(self) -> dict[str, Any]:
         ledger = self.ledger.verify()
         lineage = self.identity.verify()
+        agent_certificates = self.agent_certs.verify_store()
         state = self.state.assert_invariants()
         sqlite_check = self.database.connection.execute("PRAGMA integrity_check").fetchone()[0]
         database_schema = self.database.schema_version()
         return {
-            "valid": ledger["valid"] and lineage["valid"] and state["valid"] and sqlite_check == "ok" and database_schema["current"] == database_schema["supported"],
+            "valid": ledger["valid"] and lineage["valid"] and agent_certificates["valid"] and state["valid"] and sqlite_check == "ok" and database_schema["current"] == database_schema["supported"],
             "ledger": ledger,
             "lineage": lineage,
+            "agent_certificates": agent_certificates,
             "state": state,
             "sqlite_integrity": sqlite_check,
             "database_schema": database_schema,

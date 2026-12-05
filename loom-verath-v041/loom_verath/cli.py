@@ -17,6 +17,51 @@ def _print(value: Any) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
 
 
+def _load_credential(runtime: LoomVerathRuntime, cert_id: str, key_path: str):
+    from .agent_identity import AgentCredential
+
+    stored = runtime.agent_certs.get(cert_id)
+    if stored is None:
+        raise ValueError(f"Unknown agent certificate {cert_id!r}")
+    return AgentCredential.from_key_file(cert_id, stored["agent_id"], Path(key_path))
+
+
+def _agent_cert(runtime: LoomVerathRuntime, args: argparse.Namespace) -> Any:
+    ca = runtime.agent_certs
+    if args.cert_command in {"issue", "delegate"}:
+        key_out = Path(args.key_out)
+        if key_out.exists():
+            raise ValueError(f"Refusing to overwrite existing key file {key_out}")
+        if args.cert_command == "issue":
+            credential = ca.issue(
+                agent_id=args.agent_id,
+                actions=args.actions,
+                scope=args.scope,
+                ttl_seconds=args.ttl,
+                max_path_len=args.max_path_len,
+                human_approved=args.approve,
+            )
+        else:
+            parent = _load_credential(runtime, args.parent_cert_id, args.parent_key)
+            credential = ca.delegate(
+                parent,
+                agent_id=args.agent_id,
+                actions=args.actions,
+                scope=args.scope,
+                ttl_seconds=args.ttl,
+                max_path_len=args.max_path_len,
+            )
+        credential.write_key(key_out)
+        return {"certificate": ca.get(credential.cert_id), "key_file": str(key_out)}
+    if args.cert_command == "list":
+        return ca.list_certificates()
+    if args.cert_command == "verify":
+        verdict = ca.verify(args.cert_id, action=args.action)
+        verdict.pop("certificate", None)
+        return verdict
+    return {"revoked": ca.revoke(args.cert_id, actor="founder", reason=args.reason)}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="loom-verath",
@@ -58,6 +103,36 @@ def build_parser() -> argparse.ArgumentParser:
     agent.add_argument("goal", nargs="+", help="Goal text; steps split on newlines, ';' or 'then'")
     agent.add_argument("--max-steps", type=int, default=6)
     agent.add_argument("--max-corrections", type=int, default=1)
+    agent.add_argument("--cert", help="Run as the agent holding this certificate id")
+    agent.add_argument("--key", help="Agent private key PEM for --cert")
+
+    cert = commands.add_parser("agent-cert", help="Issue, delegate, list, verify or revoke agent certificates")
+    cert_commands = cert.add_subparsers(dest="cert_command", required=True)
+    cert_issue = cert_commands.add_parser("issue", help="Issue a root certificate signed by the kernel")
+    cert_issue.add_argument("agent_id")
+    cert_issue.add_argument("--action", dest="actions", action="append", required=True,
+                            help="Allowed action, e.g. agent.loop or step.analysis (repeatable)")
+    cert_issue.add_argument("--scope", choices=["local", "cohort", "species"], default="local")
+    cert_issue.add_argument("--ttl", type=int, default=3600, help="Lifetime in seconds")
+    cert_issue.add_argument("--max-path-len", type=int, default=0, help="How many delegation levels below it")
+    cert_issue.add_argument("--approve", action="store_true", help="Record human approval (cohort/species)")
+    cert_issue.add_argument("--key-out", required=True, help="New file for the agent's private key")
+    cert_delegate = cert_commands.add_parser("delegate", help="Issue a narrower child certificate")
+    cert_delegate.add_argument("parent_cert_id")
+    cert_delegate.add_argument("agent_id")
+    cert_delegate.add_argument("--parent-key", required=True)
+    cert_delegate.add_argument("--action", dest="actions", action="append", required=True)
+    cert_delegate.add_argument("--scope", choices=["local", "cohort", "species"])
+    cert_delegate.add_argument("--ttl", type=int, default=3600)
+    cert_delegate.add_argument("--max-path-len", type=int, default=0)
+    cert_delegate.add_argument("--key-out", required=True)
+    cert_commands.add_parser("list", help="List stored certificates")
+    cert_verify = cert_commands.add_parser("verify", help="Verify a certificate chain")
+    cert_verify.add_argument("cert_id")
+    cert_verify.add_argument("--action")
+    cert_revoke = cert_commands.add_parser("revoke", help="Revoke a certificate and everything below it")
+    cert_revoke.add_argument("cert_id")
+    cert_revoke.add_argument("--reason", required=True)
 
     replay_loop = commands.add_parser("replay-loop", help="Replay every step session of a loop")
     replay_loop.add_argument("loop_id")
@@ -236,7 +311,15 @@ def main(argv: list[str] | None = None) -> int:
                 limits = LoopLimits(
                     max_steps=args.max_steps, max_corrections_per_step=args.max_corrections
                 )
-                _print(GovernedAgentLoop(runtime, limits=limits).run(" ".join(args.goal)).to_dict())
+                credential = None
+                if args.cert or args.key:
+                    if not (args.cert and args.key):
+                        raise ValueError("--cert and --key must be given together")
+                    credential = _load_credential(runtime, args.cert, args.key)
+                loop = GovernedAgentLoop(runtime, limits=limits, credential=credential)
+                _print(loop.run(" ".join(args.goal)).to_dict())
+            elif args.command == "agent-cert":
+                _print(_agent_cert(runtime, args))
             elif args.command == "replay-loop":
                 from .agent_loop import replay_loop as _replay_loop
 

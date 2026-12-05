@@ -40,7 +40,7 @@ class MigrationTests(unittest.TestCase):
                 self.assertEqual(VERSION, runtime.state.value("runtime.version"))
                 self.assertEqual("0.4.1", VERSION)
                 self.assertEqual(SCHEMA_VERSION, runtime.verify()["database_schema"]["current"])
-                self.assertEqual(4, SCHEMA_VERSION)
+                self.assertEqual(5, SCHEMA_VERSION)
                 with self.assertRaises(InvariantViolation):
                     runtime.state.set("runtime.version", "0.2.0", actor="tester")
             finally:
