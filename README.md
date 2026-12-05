@@ -286,7 +286,9 @@ live model inside it — intelligence present, depth still to come.
 - All ten invariants currently stand at **INTEGRATION TESTED** on the gate
   ladder (§9); none is yet SECURITY REVIEWED, OBSERVABLE, or ACCEPTED.
 - Custody is single-host: the signer and both anchor stores live on one
-  machine. Off-host anchoring is the next sovereignty step.
+  machine. `loom_verath` now exports signed anchors to an off-host custody
+  store (`anchor-seal` / `anchor-verify`); moving the signing key to a cloud
+  KMS is the remaining step.
 - Multi-step planning is built but not yet measured: the governed agent loop
   (plan → act → observe → correct, see `loom-verath-v041/docs/AGENT_LOOP.md`)
   is offline-tested only. It has not run with a live model, and no
