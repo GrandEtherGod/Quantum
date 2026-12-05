@@ -287,8 +287,10 @@ live model inside it — intelligence present, depth still to come.
   ladder (§9); none is yet SECURITY REVIEWED, OBSERVABLE, or ACCEPTED.
 - Custody is single-host: the signer and both anchor stores live on one
   machine. Off-host anchoring is the next sovereignty step.
-- The runtime loop is single-shot: no multi-step planning with observation
-  and correction yet.
+- Multi-step planning is built but not yet measured: the governed agent loop
+  (plan → act → observe → correct, see `loom-verath-v041/docs/AGENT_LOOP.md`)
+  is offline-tested only. It has not run with a live model, and no
+  multi-step benchmark has been sealed, so the capability index is unchanged.
 - Identity certificates for agents are specified, not yet implemented.
 
 ---
