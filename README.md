@@ -287,8 +287,9 @@ live model inside it — intelligence present, depth still to come.
   ladder (§9); none is yet SECURITY REVIEWED, OBSERVABLE, or ACCEPTED.
 - Custody is single-host: the signer and both anchor stores live on one
   machine. `loom_verath` now exports signed anchors to an off-host custody
-  store (`anchor-seal` / `anchor-verify`); moving the signing key to a cloud
-  KMS is the remaining step.
+  store (`anchor-seal` / `anchor-verify`) and can sign them with a key held
+  in AWS KMS or Google Cloud KMS (`docs/OFF_HOST_ANCHORS.md`). Production
+  custody still needs a KMS key provisioned and trusted in custody.
 - Multi-step planning is built but not yet measured: the governed agent loop
   (plan → act → observe → correct, see `loom-verath-v041/docs/AGENT_LOOP.md`)
   is offline-tested only. It has not run with a live model, and no

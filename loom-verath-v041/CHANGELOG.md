@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added cloud KMS anchor signers in `kms_signers.py`: `AwsKmsSigner` (key spec `ECC_NIST_EDWARDS25519`, `ED25519_SHA_512` over raw messages) and `GcpKmsSigner` (`EC_SIGN_ED25519`). The private key stays in the cloud service; every signature is checked against the key's public key before an anchor is written. Optional extras `aws` and `gcp`.
+- `anchor-seal` takes `--signer local|aws-kms|gcp-kms`, `--kms-key` and `--aws-region`. New `anchor-pubkey` prints the signer's public key for `trusted_keys.txt`. Setup steps are in `docs/OFF_HOST_ANCHORS.md`. Added 12 tests.
+
 - Added off-host anchors in `anchors.py`: `seal()` appends an Ed25519-signed binding of the ledger tip (ledger id, genesis event hash, tip seq, event id and hash, event count, previous anchor hash) to a file custody store meant to live off the host, such as the `anchor-custody` repository. Anchors hold hashes and a public key only.
 - `verify()` checks every anchor, not just the latest: the custody hash chain, contiguous indices, signatures against trusted keys from custody, and each anchored tip against the ledger. Verdicts `VERIFIED-TO-ANCHOR`, `CHAIN-ONLY`, `ANCHOR MISMATCH` (including rollback below an anchored tip), `CHAIN INVALID`, `CUSTODY INVALID`; sealing refuses to extend a store that does not verify.
 - Signing goes through an `AnchorSigner` protocol (`LocalKeySigner` today) so the key can move to a cloud KMS without changing the anchor format.
