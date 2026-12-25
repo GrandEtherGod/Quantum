@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Added the agent registry in `agent_registry.py`: 72 catalogue agents plus the planner, all dormant until approved with an owner-held ring key. See `docs/AGENT_REGISTRY.md`.
+- Added governed sessions in `agent_sessions.py`: seven gates, hard session and worker limits, a certificate per session that is revoked at the end, and a sweep for expired work. See `docs/AGENT_SESSIONS.md`.
+- Added supervision in `supervision.py`: results are `verified`, `escalated` or `quarantined`; repeated failures tighten and then suspend an agent.
+- Added 49 offline agents (50 jobs), each with a separate check, and 24 opt-in drafting agents that never return `verified`.
+- Added agent teams in `agent_teams.py` (BRIDGE / RESEARCH, off by default). See `docs/AGENT_TEAMS.md`.
+- New CLI commands `ring-init`, `registry`, `session` and `team`. `verify` and `introspect` now cover the registry and sessions.
+- `chatgpt_provider()` and `claude_provider()` accept `system_prompt`.
+- Schema 6 adds four agent tables; existing databases upgrade on open. Version 0.5.0. Suite: 263 tests before the diagram checks.
+
 - Added agent identity certificates in `agent_identity.py` (`AgentCertificateAuthority`): Ed25519 certificates binding an agent id to a key, IdentityScope, allowed actions and expiry, rooted in the pinned lineage key. See `docs/AGENT_IDENTITY.md`.
 - Delegation only narrows (actions, scope, expiry, depth), revocation cascades to descendants, agent private keys are never stored, and acting requires a signature from the certificate key.
 - `GovernedAgentLoop` accepts a `credential`; each step needs `step.<mode>` and is signed by the agent, and denial stops the loop fail-closed. `runtime.verify()` now checks every stored certificate.

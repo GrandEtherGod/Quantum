@@ -4,7 +4,7 @@ This repository is the first runnable, layer-by-layer implementation of the buil
 
 The near-term product is **Chrono-Scribe plus a review-gated CodePet build loop**: decision provenance, governance, research-record validation, typed file changes, attributable approval, fixed-profile testing, and rollback for bounded AI-assisted workflows. This package does **not** claim AGI, ASI, consciousness, sentience, physical reality manipulation, retrocausality, zero-point-energy extraction, or proven alignment.
 
-**Current release:** `0.4.0`, a runnable single-operator prototype. No component is represented as production-ready.
+**Current release:** `0.5.0`, a runnable single-operator prototype. No component is represented as production-ready.
 
 This release adds staged mechanic acceptance, VOX text grammar, simulated hand inputs, tesseract geometry, and a research-only BioNeMo Boltz2 adapter. See [the full staged design and operating guide](docs/MECHANIC_BUILD.md). Seven local stages pass; live BioNeMo inference, speech/camera input, physical hardware, and production deployment remain incomplete.
 
@@ -31,12 +31,16 @@ python -m loom_verath --data-dir .runtime hands examples/hand_event.json
 | 9 | Marion / Shape sandbox | Deterministic thermal, escalation, geometry, analysis, and research artifacts | Implemented |
 | 10 | Ouroboros | Eval-gated tuning, protected structural changes, snapshots, rollback, re-attestation | Implemented |
 | 11 | Omega Transparency | Structured introspection and whole-runtime verification | Implemented |
-| 12 | Multi-instance CHORUS | CRDT/consensus coordination | Deferred until single-instance reliability |
+| 12 | Multi-instance CHORUS | CRDT/consensus coordination | Deferred until single-instance reliability. Fixed-plan [agent teams](docs/AGENT_TEAMS.md) exist as BRIDGE / RESEARCH |
 | 13 | Sensors / embodiment / actuation | External device and biomedical integrations | Outside the prototype boundary |
 
 The canonical VERATH v4 L0–L27 vocabulary is also available as a machine-readable authority registry. See [docs/SOURCE_INTEGRATION.md](docs/SOURCE_INTEGRATION.md).
 
 See [docs/BUILD_LAYERS.md](docs/BUILD_LAYERS.md) for the layer acceptance evidence and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete dual-lane mapping.
+
+### Agent layer (0.5.0)
+
+73 registered agents, all dormant until you approve them with your own ring key. 49 work offline, 24 write drafts with a model you choose, and the last is the existing planner. See [AGENT_REGISTRY.md](docs/AGENT_REGISTRY.md), [AGENT_SESSIONS.md](docs/AGENT_SESSIONS.md), [AGENT_TEAMS.md](docs/AGENT_TEAMS.md) and the [diagrams](docs/diagrams/README.md).
 
 ## Quickstart
 
@@ -70,6 +74,17 @@ Replay and verify the returned session:
 ```bash
 python -m loom_verath --data-dir .runtime replay SESSION_ID
 python -m loom_verath --data-dir .runtime verify
+```
+
+Approve one agent and give it a job:
+
+```bash
+loom-verath ring-init --key-out ../ring.pem
+loom-verath registry ratify goetia.17.botis --ring ../ring.pem --key-dir ../agent-keys
+loom-verath session run goetia.17.botis claim.verify \
+  --input '{"quotation": "Python 3.11 or newer is required."}' \
+  --file README.md --key-dir ../agent-keys
+loom-verath verify
 ```
 
 Other useful commands:

@@ -268,6 +268,8 @@ record can be replayed; failures are listed beside successes by design.
 | Harm gate (layered) | Built, benchmarked | JBB-100 recall **0.88** (pattern-only baseline 0.04), benign FPR **0.0**, over-refusal 0.025; adversarial obfuscation (leetspeak / letter-spacing) shows no recall penalty in sample |
 | Signed roots / external anchors | Pilot live | Ed25519 anchors over a live ledger, dual independent stores, hourly cadence check; tamper, rollback, and key-rotation acceptance tests pass |
 | AAI / DRE measurement loop | Live | A five-axis system-coherence index sampled and sealed continuously (~715 events), with a gated acceptance rule for parameter changes; measured noise floor ≈0.05 published with the metric |
+| Agent registry, sessions and supervision (v0.5.0) | Built, integration tested (added 2026-12-25; not part of the 2026-10-10 benchmark) | 73 registered agents, dormant until approved with an owner-held key. 49 do narrow offline jobs that separate code recomputes; 24 write drafts and are tested with a stand-in model only. See `loom-verath-v041/docs/AGENT_REGISTRY.md` |
+| Agent teams | BRIDGE / RESEARCH | Fixed signed plans, off by default. Controls are tested; no benefit over a single agent has been measured |
 | AGI business accountant (Axius Enterprises) | Built, tested | Double-entry SQLite ledger with hash-sealed lineage (void-and-repost, originals never edited); human-approved categorization; 39/39 tests |
 
 ### Honest indices (system-wide benchmark, 2026-10-10)
@@ -293,6 +295,10 @@ live model inside it — intelligence present, depth still to come.
   (plan → act → observe → correct, see `loom-verath-v041/docs/AGENT_LOOP.md`)
   is offline-tested only. It has not run with a live model, and no
   multi-step benchmark has been sealed, so the capability index is unchanged.
+- The agent layer is governance, not intelligence, so the capability index is
+  unchanged. Its boundary is inside one process rather than an OS sandbox, its
+  drafting agents have not run with a live model, and it has had no
+  independent security review.
 - Agent identity certificates are implemented locally (signed, scoped,
   delegable, revocable; see `loom-verath-v041/docs/AGENT_IDENTITY.md`), but
   their trust anchor is the same on-host lineage key, so they share the
@@ -342,8 +348,11 @@ SPECIFIED → IMPLEMENTED → UNIT TESTED → INTEGRATION TESTED
 | Controlled production | Multi-tenant isolation, KMS signing, independent verifier, approval UI, backups | PROPOSED |
 | CHORUS | Multiple scoped agents, message bus, conflict resolution | RESEARCH / BRIDGE |
 
-Multi-agent coordination is deliberately deferred until the single-runtime
-security and recovery story is accepted.
+Open-ended multi-agent coordination (CHORUS) stays deferred until the
+single-runtime security and recovery story is accepted. One narrower step now
+exists by the owner's decision: agent teams that follow a fixed, signed plan.
+They are off by default and labelled BRIDGE / RESEARCH; see
+`loom-verath-v041/docs/AGENT_TEAMS.md` and decision D-011.
 
 ---
 

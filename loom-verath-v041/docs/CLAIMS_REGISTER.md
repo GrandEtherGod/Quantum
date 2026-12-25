@@ -42,4 +42,9 @@ Evidence state is attached to the source claim. An approved simulation Bridge Co
 | CL-013 | The runtime receives future or superluminal information | Temple | unsupported / not physically realizable as framed | Excluded; ordinary prediction may be evaluated later |
 | CL-014 | Eval-gated self-improvement guarantees alignment | Temple | unsupported | Explicitly rejected; eval coverage and proxy gaming remain risks |
 | CL-015 | Current build is production-ready | Forge | false | No production-readiness claim |
-
+| CL-016 | No catalogue agent can act without a ring signature over its exact entry | Forge | verified | Implemented and tested in-process; depends on the ring's private key staying off-host |
+| CL-017 | Every agent session ends with its certificate revoked | Forge | verified | Tested for success, failure, expiry and crash then reopen |
+| CL-018 | 49 catalogue agents do useful offline work whose result is recomputed by separate code | Forge | verified | 50 narrow jobs tested; each agent does only the listed job, not everything in its entry |
+| CL-019 | 24 catalogue agents write useful drafts | Bridge | plausible | Controls tested with a stand-in provider; draft quality is unmeasured |
+| CL-020 | Agent teams improve results | Bridge | not established | Team controls are tested; no benchmark compares a team with a single agent |
+| CL-021 | Catalogue names give the agents supernatural or superhuman ability | Temple | unsupported | Names are labels only |
