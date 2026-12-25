@@ -555,7 +555,9 @@ class LoomVerathRuntime:
                 "mechanic_acceptance_runner",
                 "bionemo_research_adapter",
                 "governed_agent_loop",
+                *(["agent_registry", "agent_sessions"] if self.agent_registry is not None else []),
             ],
+            "agent_overlay": verification["agent_overlay"],
             "memory": self.memory.stats(),
             "active_capabilities": capability_count,
             "bridge_contracts": {

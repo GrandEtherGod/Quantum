@@ -134,6 +134,10 @@ def build_parser() -> argparse.ArgumentParser:
     cert_revoke.add_argument("cert_id")
     cert_revoke.add_argument("--reason", required=True)
 
+    from .agent_cli import add_parsers
+
+    add_parsers(commands)
+
     replay_loop = commands.add_parser("replay-loop", help="Replay every step session of a loop")
     replay_loop.add_argument("loop_id")
 
@@ -285,7 +289,11 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 _print(site_guide.context(args.content_id))
         else:
-            runtime = LoomVerathRuntime(Path(args.data_dir))
+            from .agent_cli import COMMANDS as AGENT_COMMANDS
+
+            # verify and introspect attach the agent registry too, so they cover it.
+            with_agents = args.command in {*AGENT_COMMANDS, "init", "introspect", "verify"}
+            runtime = LoomVerathRuntime(Path(args.data_dir), agent_registry=with_agents)
             if args.command in {"init", "introspect"}:
                 _print(runtime.introspect())
             elif args.command in {"build-plan", "build-run"}:
@@ -336,6 +344,10 @@ def main(argv: list[str] | None = None) -> int:
                     credential = _load_credential(runtime, args.cert, args.key)
                 loop = GovernedAgentLoop(runtime, limits=limits, credential=credential)
                 _print(loop.run(" ".join(args.goal)).to_dict())
+            elif args.command in AGENT_COMMANDS:
+                from .agent_cli import run as run_agents
+
+                _print(run_agents(runtime, args))
             elif args.command == "agent-cert":
                 _print(_agent_cert(runtime, args))
             elif args.command == "replay-loop":
