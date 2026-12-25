@@ -222,7 +222,7 @@ class AnthropicMessagesProvider:
 
 
 def chatgpt_provider(
-    *, model: str = "gpt-5", api_key_env: str = "OPENAI_API_KEY"
+    *, model: str = "gpt-5", api_key_env: str = "OPENAI_API_KEY", system_prompt: str | None = None
 ) -> OpenAICompatibleProvider:
     """Build a ChatGPT (OpenAI) provider for the proposal/loop boundary (no call is made).
 
@@ -234,11 +234,12 @@ def chatgpt_provider(
         model=model,
         api_key_env=api_key_env,
         allowed_hosts={"api.openai.com"},
+        system_prompt=system_prompt,
     )
 
 
 def claude_provider(
-    *, model: str = "claude-sonnet-4-5", api_key_env: str = "ANTHROPIC_API_KEY"
+    *, model: str = "claude-sonnet-4-5", api_key_env: str = "ANTHROPIC_API_KEY", system_prompt: str | None = None
 ) -> AnthropicMessagesProvider:
     """Build a Claude (Anthropic) provider for the proposal/loop boundary (no call is made).
 
@@ -252,6 +253,7 @@ def claude_provider(
         model=model,
         api_key_env=api_key_env,
         allowed_hosts={"api.anthropic.com"},
+        system_prompt=system_prompt,
     )
 
 
