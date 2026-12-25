@@ -26,7 +26,7 @@ loom-verath team run goetia.20.purson plan.json --ring ring.pem \
 
 `after` waits for a step. `uses` waits and also hands over its result, which the worker reads as a file called `step:quotes`.
 
-Diagram: [a team at work](diagrams/README.md#7-a-team-at-work).
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/07-a-team-at-work-dark.svg"><img alt="A team at work. Your ring signs a fixed plan. Purson leads. Botis checks a quotation, Asmoday checks sums, and Andromalius packages the evidence. Each worker has its own session and gates. A separate check rebuilds the team record from the ledger." src="diagrams/07-a-team-at-work-light.svg"></picture>
 
 ## Rules
 

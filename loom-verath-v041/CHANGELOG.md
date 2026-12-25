@@ -7,9 +7,10 @@
 - Added supervision in `supervision.py`: results are `verified`, `escalated` or `quarantined`; repeated failures tighten and then suspend an agent.
 - Added 49 offline agents (50 jobs), each with a separate check, and 24 opt-in drafting agents that never return `verified`.
 - Added agent teams in `agent_teams.py` (BRIDGE / RESEARCH, off by default). See `docs/AGENT_TEAMS.md`.
+- Added twelve generated architecture diagrams in `docs/diagrams`, checked against the code by a test.
 - New CLI commands `ring-init`, `registry`, `session` and `team`. `verify` and `introspect` now cover the registry and sessions.
 - `chatgpt_provider()` and `claude_provider()` accept `system_prompt`.
-- Schema 6 adds four agent tables; existing databases upgrade on open. Version 0.5.0. Suite: 263 tests before the diagram checks.
+- Schema 6 adds four agent tables; existing databases upgrade on open. Version 0.5.0. Suite: 267 tests.
 
 - Added agent identity certificates in `agent_identity.py` (`AgentCertificateAuthority`): Ed25519 certificates binding an agent id to a key, IdentityScope, allowed actions and expiry, rooted in the pinned lineage key. See `docs/AGENT_IDENTITY.md`.
 - Delegation only narrows (actions, scope, expiry, depth), revocation cascades to descendants, agent private keys are never stored, and acting requires a signature from the certificate key.

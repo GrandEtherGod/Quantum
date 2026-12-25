@@ -8,6 +8,8 @@ The names come from a historical catalogue and are used only as labels. They car
 
 ## Your ring
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/06-keys-and-certificates-dark.svg"><img alt="Keys and certificates. Your ring signs an entry. The entry receives a certificate that lasts at most 30 days. Each session receives a narrower certificate that lasts minutes and cannot be passed on. Closing the session revokes it." src="diagrams/06-keys-and-certificates-light.svg"></picture>
+
 The ring is an Ed25519 private key that belongs to you, not to the runtime. The runtime stores only its public half.
 
 ```bash

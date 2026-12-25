@@ -98,6 +98,15 @@ test, and benchmark exists to serve or verify one of them.
 
 ## 4. Logical architecture
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="loom-verath-v041/docs/diagrams/01-whole-system-dark.svg"><img alt="The whole system. You and outside content enter at the left. The runtime, called LOOM, asks the VERATH capability broker before any model or tool runs, and a witness checks the result. State, CHRYSALIS memory and the Chrono-Scribe ledger store what happened. The new agent layer sits on top and uses the same broker, certificates and ledger." src="loom-verath-v041/docs/diagrams/01-whole-system-light.svg"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="loom-verath-v041/docs/diagrams/03-the-72-agents-dark.svg"><img alt="The 72 agents. Every catalogue agent grouped by tier. Blue agents work offline and a second program checks them. Amber agents write drafts with a model and always need a human reader. Orchestrator: Bael, Paimon, Beleth, Purson, Asmoday, Vine, Balam, Orobas, Zagan, Belial. Lead: Agares, Vassago, Marbas, Amon, Buer, Gusion, Eligos, Botis, Ipos, Bune, Astaroth, Foras, Gaap, Marchosias, Malphas, Bifrons, Haagenti, Crocell, Amy, Orias, Seere, Andromalius. Specialist: Samigina, Barbatos, Bathin, Sallos, Marax, Naberius, Ronové, Forneus, Stolas, Phenex, Uvall, Furcas, Alloces, Caim, Ose, Vapula, Valac, Andrealphus, Cimejes, Amdusias, Decarabia. Restricted: Valefor, Sitri, Leraje, Zepar, Aim, Glasya-Labolas, Berith, Furfur, Halphas, Räum, Focalor, Vepar, Sabnock, Shax, Murmur, Gremory, Andras, Haures, Dantalion." src="loom-verath-v041/docs/diagrams/03-the-72-agents-light.svg"></picture>
+
+All twelve diagrams: [diagram gallery](loom-verath-v041/docs/diagrams/README.md).
+
+<details>
+<summary>Text version of the core architecture</summary>
+
 ```mermaid
 flowchart TB
     subgraph Edge["Untrusted edge"]
@@ -132,6 +141,8 @@ flowchart TB
     R --> M
     R --> L
 ```
+
+</details>
 
 External content is untrusted data. It can be *processed*; it can never
 modify policy, credentials, source selection, or tool scope.
@@ -308,6 +319,13 @@ live model inside it — intelligence present, depth still to come.
 
 ## 8. Runtime states
 
+Agent sessions, in the code today:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="loom-verath-v041/docs/diagrams/04-life-of-a-session-dark.svg"><img alt="Life of a session. A session moves from invocation to constraint, task, verification and licensed. It can wait in held for the ring. It is refused if a gate or you say no before work starts, and terminated if it stops after opening. Each ending revokes the session certificate." src="loom-verath-v041/docs/diagrams/04-life-of-a-session-light.svg"></picture>
+
+<details>
+<summary>Runtime states in the canonical design</summary>
+
 ```mermaid
 stateDiagram-v2
     [*] --> Intake
@@ -326,6 +344,8 @@ stateDiagram-v2
     Failed --> [*]
     Attested --> [*]
 ```
+
+</details>
 
 ---
 

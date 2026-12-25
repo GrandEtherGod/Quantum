@@ -15,6 +15,8 @@
 
 ## Trust boundaries
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/11-trust-boundaries-dark.svg"><img alt="Trust boundaries. The ring stays with you. The runtime, keys and records stay on this computer. Files and model output are untrusted data. A model provider sees text only if you turn it on and sign. The process boundary is not an operating system sandbox." src="diagrams/11-trust-boundaries-light.svg"></picture>
+
 1. Command input enters the classifier.
 2. Temple concepts cross into Forge only through Bridge Contracts.
 3. Candidate selection crosses into execution only through Four Gates.
@@ -29,6 +31,8 @@
 12. Agent work crosses into a result only through an open session, a live session certificate and a separate check.
 
 ## Threats and controls
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/09-ledger-and-anchors-dark.svg"><img alt="Ledger and anchors. Each ledger event contains the hash of the one before it. Signed anchors copy the latest hash to a separate store. Verification compares the two and reports a mismatch if history was edited or rolled back." src="diagrams/09-ledger-and-anchors-light.svg"></picture>
 
 | Threat | Current control | Residual risk / production requirement |
 |---|---|---|

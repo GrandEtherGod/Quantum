@@ -27,6 +27,12 @@ Outside the boundary:
 
 ## Forge lane
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/02-agent-layer-dark.svg"><img alt="The agent layer. The registry uses agent certificates and your ring. Sessions use child certificates and the ledger. Supervision uses replay and encryption. Teams use sessions. The core never imports this layer." src="diagrams/02-agent-layer-light.svg"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/10-data-model-dark.svg"><img alt="Data model. The four new tables are registry entries, sessions, approvals and quarantine. They link to agent certificates and to the ledger. Twelve older tables are listed below. Main columns only." src="diagrams/10-data-model-light.svg"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/12-build-and-deployment-dark.svg"><img alt="Build and deployment. The package has 44 modules and one dependency. GitHub tests each change on three Python versions, then builds a wheel. The reference stage exists. The pilot, controlled production and CHORUS stages are proposed or research only." src="diagrams/12-build-and-deployment-light.svg"></picture>
+
 | Component | Inputs | Outputs and state | Boundary / failure mode | Tests |
 |---|---|---|---|---|
 | State Substrate | Key, typed JSON value, expected version | Versioned state and history | Stale write, invariant violation, direct DB bypass | CAS, bounds, monotonicity, identity continuity |

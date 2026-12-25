@@ -18,6 +18,8 @@ A session can also be `held` (waiting for your ring), `refused` or `terminated`.
 
 ## The seven gates
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/05-seven-gates-dark.svg"><img alt="The seven gates. Gate 1 checks identity, 2 the job, 3 the budget, 4 the scope, 5 your ring, 6 the result, and 7 the close. A refusal names the gate, the reason, the limit, what is in use and what was requested." src="diagrams/05-seven-gates-light.svg"></picture>
+
 | Gate | What it checks |
 |---|---|
 | G1 Identity | Exact name, active entry, valid certificate, and the agent signed this request |
@@ -35,6 +37,8 @@ A refusal is recorded and says which gate, why, the limit, what is in use and wh
 Agents read only the files you name, inside the workspace you give. Links, parent paths and oversized files are refused. The file's hash is fixed when the session opens, so a file that changes later stops the session.
 
 ## Verdicts
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/08-supervision-dark.svg"><img alt="Supervision. An agent&#x27;s output goes to separate checking code. If it recomputes and agrees, the result is verified. If only a person can judge, it is escalated. If it disagrees, the output is encrypted and quarantined. Three failures suspend the agent." src="diagrams/08-supervision-light.svg"></picture>
 
 - **verified**: a second piece of code recomputed the answer from the same inputs and agreed.
 - **escalated**: nobody but you can judge it. Every model draft ends here at best.
