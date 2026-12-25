@@ -481,8 +481,16 @@ class LoomVerathRuntime:
                 "SELECT COUNT(*) AS count FROM agent_registry_entries"
             ).fetchone()["count"]
             return {"valid": True, "attached": False, "entries_not_checked": entries}
+        from .agent_sessions import replay_sessions
+
         registry = self.agent_registry.replay()
-        return {"valid": registry["valid"], "attached": True, "registry": registry}
+        sessions = replay_sessions(self)
+        return {
+            "valid": registry["valid"] and sessions["valid"],
+            "attached": True,
+            "registry": registry,
+            "sessions": sessions,
+        }
 
     def verify(self) -> dict[str, Any]:
         ledger = self.ledger.verify()
