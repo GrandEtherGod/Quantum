@@ -229,6 +229,7 @@ class SessionManager:
                 "capability": row["capability"],
                 "request_hash": row["request_hash"],
                 "parent_session_id": row["parent_session_id"],
+                "team_step": row["team_step"],
                 "child_cert_id": row["child_cert_id"],
                 "verdict": row["verdict"],
                 "output_hash": row["output_hash"],
@@ -611,6 +612,7 @@ class SessionManager:
         )
         failed = verdict == "quarantined"
         order = ("verified", "escalated", "quarantined")
+        # A team inherits its weakest step's verdict without the failure being the lead's.
         if verdict_floor is not None and order.index(verdict_floor) > order.index(verdict):
             verdict, reasons = verdict_floor, [*reasons, "weakest_step"]
         ciphertext = self.cipher.encrypt(encoded.encode("utf-8"))
@@ -723,7 +725,7 @@ def replay_sessions(runtime: "LoomVerathRuntime") -> dict[str, Any]:
         if last is None:
             problems.append(f"{row['session_id']}: no_sealed_history")
             continue
-        for column in ("entry_id", "capability", "request_hash", "parent_session_id", "child_cert_id",
+        for column in ("entry_id", "capability", "request_hash", "parent_session_id", "team_step", "child_cert_id",
                        "verdict", "output_hash", "opened_at", "expires_at"):
             if row[column] != last[column]:
                 problems.append(f"{row['session_id']}: {column}_differs_from_ledger")
