@@ -22,6 +22,10 @@ platform — and this README says exactly where the line between the two runs.
 
 ---
 
+[<img alt="Watch the trailer, 1 minute 15 seconds" src="loom-verath-v041/docs/media/trailer.jpg" width="49%">](loom-verath-v041/docs/media/trailer.mp4) [<img alt="Watch the training video, 4 minutes 22 seconds" src="loom-verath-v041/docs/media/training.jpg" width="49%">](loom-verath-v041/docs/media/training.mp4)
+
+Trailer (1:15) and training video (4:22). The voice is AI-generated. [Captions, transcripts and how they were made](loom-verath-v041/docs/media/README.md).
+
 ## 1. Design philosophy
 
 Most agent systems are built capability-first and governed later, if at all.

@@ -1,0 +1,299 @@
+1
+00:00:00,700 --> 00:00:04,540
+Welcome. In about five minutes, you'll set up Loom Verath,
+
+2
+00:00:04,540 --> 00:00:07,420
+make your own approval key, run an agent,
+
+3
+00:00:07,420 --> 00:00:10,380
+read a refusal, and run a small team.
+
+4
+00:00:10,380 --> 00:00:12,340
+The terminal output is real.
+
+5
+00:00:12,340 --> 00:00:15,220
+It was recorded from the program, then shortened,
+
+6
+00:00:15,220 --> 00:00:17,680
+and three dots mark each cut.
+
+7
+00:00:18,380 --> 00:00:21,660
+You need Python three point eleven or newer.
+
+8
+00:00:21,660 --> 00:00:24,780
+Open the Loom Verath folder in the repository,
+
+9
+00:00:24,780 --> 00:00:28,140
+make a virtual environment, and install the package.
+
+10
+00:00:28,140 --> 00:00:31,260
+It needs one library, called cryptography.
+
+11
+00:00:31,260 --> 00:00:34,720
+Afterwards, the loom verath command is ready.
+
+12
+00:00:35,420 --> 00:00:39,180
+First, make your key. We call it the ring.
+
+13
+00:00:39,180 --> 00:00:43,100
+Ring init writes the private half to a file that you choose,
+
+14
+00:00:43,100 --> 00:00:45,740
+and registers seventy-three agents.
+
+15
+00:00:45,740 --> 00:00:52,380
+Active agents: zero. Now move that file to a USB stick, or to another computer.
+
+16
+00:00:52,380 --> 00:00:55,520
+Anyone who has it can approve agents.
+
+17
+00:00:56,220 --> 00:00:59,100
+Here are the seventy-two catalogue agents.
+
+18
+00:00:59,100 --> 00:01:03,180
+Forty-nine work offline, and separate code checks their results.
+
+19
+00:01:03,180 --> 00:01:06,780
+Twenty-four write drafts, using a model you choose.
+
+20
+00:01:06,780 --> 00:01:09,580
+One agent, Samigina, does both.
+
+21
+00:01:09,580 --> 00:01:13,020
+The planner, which was here before, makes seventy-three.
+
+22
+00:01:13,020 --> 00:01:15,440
+The names are only labels.
+
+23
+00:01:16,140 --> 00:01:21,420
+Let's approve Botis. Botis has one job: checking whether a quotation
+
+24
+00:01:21,420 --> 00:01:23,500
+really appears in a document.
+
+25
+00:01:23,500 --> 00:01:27,980
+Ratify signs that exact entry, and writes a key file for the agent.
+
+26
+00:01:27,980 --> 00:01:30,780
+The approval lasts thirty days at most.
+
+27
+00:01:30,780 --> 00:01:32,720
+Then you decide again.
+
+28
+00:01:33,420 --> 00:01:36,140
+Give Botis a quotation and a file.
+
+29
+00:01:36,140 --> 00:01:39,020
+It can read that file, and nothing else.
+
+30
+00:01:39,020 --> 00:01:41,260
+It finds the words on line one.
+
+31
+00:01:41,260 --> 00:01:44,780
+Then separate code searches again, and agrees.
+
+32
+00:01:44,780 --> 00:01:49,420
+Verdict: verified. That means the words are in the file.
+
+33
+00:01:49,420 --> 00:01:52,160
+It doesn't mean that the words are true.
+
+34
+00:01:52,860 --> 00:01:56,300
+Behind that one command were seven gates.
+
+35
+00:01:56,300 --> 00:02:00,060
+The name, the job, the budget, the scope,
+
+36
+00:02:00,060 --> 00:02:04,380
+your approval if it's needed, the verdict, and the close.
+
+37
+00:02:04,380 --> 00:02:07,500
+At the close, the session's certificate is revoked,
+
+38
+00:02:07,500 --> 00:02:09,660
+and the program confirms it.
+
+39
+00:02:09,660 --> 00:02:12,080
+No access is left behind.
+
+40
+00:02:12,780 --> 00:02:16,460
+Now ask Botis for a job that isn't in its entry.
+
+41
+00:02:16,460 --> 00:02:20,100
+Gate two says no. The message names the gate,
+
+42
+00:02:20,100 --> 00:02:22,540
+the reason, and what you asked for.
+
+43
+00:02:22,540 --> 00:02:25,500
+Misspell a name, and that's refused as well.
+
+44
+00:02:25,500 --> 00:02:28,240
+The program won't guess what you meant.
+
+45
+00:02:28,940 --> 00:02:31,580
+Some agents need you every time.
+
+46
+00:02:31,580 --> 00:02:34,620
+Haures compares files with an earlier record.
+
+47
+00:02:34,620 --> 00:02:39,100
+Its session is held, until your ring signs that exact request.
+
+48
+00:02:39,100 --> 00:02:41,180
+Approve it, then resume it.
+
+49
+00:02:41,180 --> 00:02:43,660
+Here, the file is unchanged.
+
+50
+00:02:43,660 --> 00:02:46,060
+If the file had changed after you signed,
+
+51
+00:02:46,060 --> 00:02:47,920
+the session would have stopped.
+
+52
+00:02:48,620 --> 00:02:50,700
+There are three verdicts.
+
+53
+00:02:50,700 --> 00:02:54,540
+Verified: a second method got the same answer.
+
+54
+00:02:54,540 --> 00:03:00,140
+Escalated: only a person can judge, and that's where every good draft lands.
+
+55
+00:03:00,140 --> 00:03:02,900
+Quarantined: the check failed.
+
+56
+00:03:02,900 --> 00:03:08,480
+That output is encrypted and set aside, and a third failure suspends the agent.
+
+57
+00:03:09,180 --> 00:03:11,580
+Agents can also work together.
+
+58
+00:03:11,580 --> 00:03:14,060
+You write the plan, as a short file.
+
+59
+00:03:14,060 --> 00:03:17,500
+Purson leads. Botis checks the quotation.
+
+60
+00:03:17,500 --> 00:03:21,980
+Asmoday checks the sums. Andromalius packages the evidence.
+
+61
+00:03:21,980 --> 00:03:25,980
+Your ring signs the plan, and every worker still passes all
+
+62
+00:03:25,980 --> 00:03:28,740
+seven gates, with its own certificate.
+
+63
+00:03:28,740 --> 00:03:31,900
+Three steps, three verified results.
+
+64
+00:03:31,900 --> 00:03:35,280
+Teams are still research, and they're off by default.
+
+65
+00:03:35,980 --> 00:03:39,740
+Last, check the record. Verify walks the ledger,
+
+66
+00:03:39,740 --> 00:03:43,340
+the certificates, the registry, and every session.
+
+67
+00:03:43,340 --> 00:03:48,460
+Valid: true. Now let's change one old event, on a copy.
+
+68
+00:03:48,460 --> 00:03:54,080
+Run verify again. It fails, and it names the event: number ten.
+
+69
+00:03:54,780 --> 00:03:58,380
+Know the limits. This is a tested prototype.
+
+70
+00:03:58,380 --> 00:04:03,260
+Its boundary is inside one program, so it can't contain hostile code.
+
+71
+00:04:03,260 --> 00:04:06,340
+The drafting agents haven't run with a live model yet.
+
+72
+00:04:06,340 --> 00:04:10,320
+And the runtime's own key still sits on the same computer.
+
+73
+00:04:11,020 --> 00:04:15,900
+The guides, the diagrams and the tests are all in the repository.
+
+74
+00:04:15,900 --> 00:04:18,700
+Start with one agent, and one file.
+
+75
+00:04:18,700 --> 00:04:20,240
+Thanks for watching.

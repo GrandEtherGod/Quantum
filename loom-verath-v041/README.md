@@ -15,6 +15,10 @@ python -m loom_verath --data-dir .runtime vox "dome radius 4"
 python -m loom_verath --data-dir .runtime hands examples/hand_event.json
 ```
 
+[<img alt="Watch the trailer, 1 minute 15 seconds" src="docs/media/trailer.jpg" width="49%">](docs/media/trailer.mp4) [<img alt="Watch the training video, 4 minutes 22 seconds" src="docs/media/training.jpg" width="49%">](docs/media/training.mp4)
+
+Trailer (1:15) and training video (4:22). The voice is AI-generated. [Captions, transcripts and how they were made](docs/media/README.md).
+
 ## What is implemented
 
 | Layer | Canonical name | Buildable implementation | Status |

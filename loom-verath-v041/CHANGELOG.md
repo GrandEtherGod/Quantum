@@ -8,6 +8,7 @@
 - Added 49 offline agents (50 jobs), each with a separate check, and 24 opt-in drafting agents that never return `verified`.
 - Added agent teams in `agent_teams.py` (BRIDGE / RESEARCH, off by default). See `docs/AGENT_TEAMS.md`.
 - Added twelve generated architecture diagrams in `docs/diagrams`, checked against the code by a test.
+- Added a trailer and a training video in `docs/media`, with captions, transcripts and build source. The voice is AI-generated.
 - New CLI commands `ring-init`, `registry`, `session` and `team`. `verify` and `introspect` now cover the registry and sessions.
 - `chatgpt_provider()` and `claude_provider()` accept `system_prompt`.
 - Schema 6 adds four agent tables; existing databases upgrade on open. Version 0.5.0. Suite: 267 tests.

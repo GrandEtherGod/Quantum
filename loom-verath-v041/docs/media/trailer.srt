@@ -1,0 +1,67 @@
+1
+00:00:00,700 --> 00:00:03,740
+AI agents can do more every month.
+
+2
+00:00:03,740 --> 00:00:05,820
+So who gave them permission?
+
+3
+00:00:05,820 --> 00:00:07,840
+And could you prove it?
+
+4
+00:00:08,540 --> 00:00:15,280
+This is Loom Verath. Actions are checked before they run, and recorded after.
+
+5
+00:00:15,980 --> 00:00:19,380
+Version zero point five adds an agent layer.
+
+6
+00:00:19,380 --> 00:00:24,140
+Seventy-two catalogue agents, each with a small, defined job.
+
+7
+00:00:24,140 --> 00:00:29,280
+All of them dormant, until you approve them with a key that only you hold.
+
+8
+00:00:29,980 --> 00:00:32,780
+Every session passes seven gates.
+
+9
+00:00:32,780 --> 00:00:35,660
+The exact name. The right job.
+
+10
+00:00:35,660 --> 00:00:40,620
+A budget. A fixed scope. Your approval, when it's needed.
+
+11
+00:00:40,620 --> 00:00:44,800
+A verdict. And a close that takes the access away.
+
+12
+00:00:45,500 --> 00:00:51,440
+Ask for a job that was never approved, and the answer is no, with the reason.
+
+13
+00:00:52,140 --> 00:00:55,700
+Agents can work as a team, on a plan you signed.
+
+14
+00:00:55,700 --> 00:01:00,640
+And each step lands in a ledger that shows when history was changed.
+
+15
+00:01:01,340 --> 00:01:05,820
+It's a tested prototype, for one person, on one computer.
+
+16
+00:01:05,820 --> 00:01:10,220
+The code, the tests and the limits are all in the repository.
+
+17
+00:01:10,220 --> 00:01:13,360
+Loom Verath. Agents you can check.
