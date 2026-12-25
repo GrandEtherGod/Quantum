@@ -8,13 +8,14 @@ from typing import Iterator
 from .utils import utc_now
 
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 MIGRATIONS = {
     1: "baseline_runtime_schema",
     2: "research_registry",
     3: "review_gated_codepet_release",
     4: "blinded_token_index_and_ledger_checkpoints",
     5: "agent_identity_certificates",
+    6: "agent_registry_and_sessions",
 }
 
 
@@ -53,6 +54,7 @@ CREATE TABLE IF NOT EXISTS ledger (
     event_hash TEXT UNIQUE NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ledger_session ON ledger(session_id, seq);
+CREATE INDEX IF NOT EXISTS idx_ledger_type ON ledger(event_type, seq);
 CREATE TABLE IF NOT EXISTS episodes (
     episode_id TEXT PRIMARY KEY,
     session_id TEXT NOT NULL,
@@ -149,6 +151,57 @@ CREATE TABLE IF NOT EXISTS agent_certificates (
     revocation_reason TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_agent_cert_agent ON agent_certificates(agent_id);
+CREATE TABLE IF NOT EXISTS agent_registry_entries (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    entry_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    entry_json TEXT NOT NULL,
+    entry_hash TEXT UNIQUE NOT NULL,
+    status TEXT NOT NULL,
+    counter INTEGER NOT NULL,
+    failures INTEGER NOT NULL DEFAULT 0,
+    cert_id TEXT,
+    updated_at TEXT NOT NULL,
+    UNIQUE (entry_id, revision)
+);
+CREATE TABLE IF NOT EXISTS agent_sessions (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id TEXT UNIQUE NOT NULL,
+    entry_id TEXT NOT NULL,
+    capability TEXT NOT NULL,
+    state TEXT NOT NULL,
+    request_json TEXT NOT NULL,
+    request_hash TEXT NOT NULL,
+    inputs_ciphertext BLOB NOT NULL,
+    workers INTEGER NOT NULL,
+    parent_session_id TEXT,
+    team_step TEXT,
+    child_cert_id TEXT,
+    verdict TEXT,
+    output_ciphertext BLOB,
+    output_hash TEXT,
+    opened_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    closed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_agent_sessions_entry ON agent_sessions(entry_id, state);
+CREATE INDEX IF NOT EXISTS idx_agent_sessions_parent ON agent_sessions(parent_session_id);
+CREATE TABLE IF NOT EXISTS session_approvals (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    digest TEXT NOT NULL,
+    signature_b64 TEXT NOT NULL,
+    approved_at TEXT NOT NULL,
+    UNIQUE (session_id, kind)
+);
+CREATE TABLE IF NOT EXISTS session_quarantine (
+    session_id TEXT PRIMARY KEY,
+    ciphertext BLOB NOT NULL,
+    output_hash TEXT NOT NULL,
+    reasons_json TEXT NOT NULL,
+    quarantined_at TEXT NOT NULL
+);
 """
 
 

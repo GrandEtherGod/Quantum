@@ -40,6 +40,7 @@ class LoomVerathRuntime:
         model_provider=None,
         model_consent: bool = False,
         harm_judge: ModelHarmJudge | None = None,
+        agent_registry: bool = False,
     ):
         self.data_dir = Path(data_dir).expanduser().resolve()
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -93,6 +94,12 @@ class LoomVerathRuntime:
             if model_provider is not None
             else None
         )
+        # The agent overlay attaches here and nowhere else, so it can be removed.
+        self.agent_registry = None
+        if agent_registry:
+            from .agent_registry import AgentRegistry
+
+            self.agent_registry = AgentRegistry(self)
 
     def _attach_checkpointer(self) -> LedgerCheckpointer:
         """Seal periodic Ed25519-signed ledger checkpoints with the identity key."""
@@ -128,6 +135,7 @@ class LoomVerathRuntime:
             "layers": load_json(self.config_dir / "layers.json"),
             "codepet_proposal_schema": load_json(self.config_dir / "codepet_proposal.schema.json"),
             "mechanic_stages": load_json(self.config_dir / "mechanic_stages.json"),
+            "agent_catalogue": load_json(self.config_dir / "agent_catalogue.json"),
             "runtime_version": self.state.value("runtime.version"),
         }
         return sha256_hex(canonical_json(config))
@@ -466,6 +474,16 @@ class LoomVerathRuntime:
             "replayed_output": evaluated["output"] if deterministic else None,
         }
 
+    def _verify_agent_overlay(self) -> dict[str, Any]:
+        """Check the agent overlay when attached; otherwise only say how much it holds."""
+        if self.agent_registry is None:
+            entries = self.database.connection.execute(
+                "SELECT COUNT(*) AS count FROM agent_registry_entries"
+            ).fetchone()["count"]
+            return {"valid": True, "attached": False, "entries_not_checked": entries}
+        registry = self.agent_registry.replay()
+        return {"valid": registry["valid"], "attached": True, "registry": registry}
+
     def verify(self) -> dict[str, Any]:
         ledger = self.ledger.verify()
         lineage = self.identity.verify()
@@ -473,11 +491,13 @@ class LoomVerathRuntime:
         state = self.state.assert_invariants()
         sqlite_check = self.database.connection.execute("PRAGMA integrity_check").fetchone()[0]
         database_schema = self.database.schema_version()
+        overlay = self._verify_agent_overlay()
         return {
-            "valid": ledger["valid"] and lineage["valid"] and agent_certificates["valid"] and state["valid"] and sqlite_check == "ok" and database_schema["current"] == database_schema["supported"],
+            "valid": overlay["valid"] and ledger["valid"] and lineage["valid"] and agent_certificates["valid"] and state["valid"] and sqlite_check == "ok" and database_schema["current"] == database_schema["supported"],
             "ledger": ledger,
             "lineage": lineage,
             "agent_certificates": agent_certificates,
+            "agent_overlay": overlay,
             "state": state,
             "sqlite_integrity": sqlite_check,
             "database_schema": database_schema,
