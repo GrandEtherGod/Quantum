@@ -1194,7 +1194,8 @@
    "capabilities": [
     "astronomy.reference",
     "botany.identify",
-    "mineralogy.identify"
+    "mineralogy.identify",
+    "observation.review"
    ],
    "runtime_actions": [
     "file.read",
@@ -1208,6 +1209,7 @@
    ],
    "derived": [
     "approval_rule",
+    "capabilities:observation.review",
     "limits",
     "runtime_actions",
     "supervisors"

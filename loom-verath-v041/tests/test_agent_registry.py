@@ -218,7 +218,7 @@ class TamperTests(RegistryCase):
 
 
 class OverlayTests(unittest.TestCase):
-    OVERLAY = {"agent_registry", "agent_sessions", "supervision", "agent_executors", "agent_checks",
+    OVERLAY = {"agent_registry", "agent_sessions", "supervision", "agent_jobs", "agent_executors", "agent_checks",
                "agent_drafts", "agent_teams"}
 
     def test_core_modules_do_not_import_the_overlay_at_load(self):
