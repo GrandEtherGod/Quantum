@@ -22,6 +22,10 @@ platform — and this README says exactly where the line between the two runs.
 
 ---
 
+[<img alt="Watch the trailer, 1 minute 15 seconds" src="loom-verath-v041/docs/media/trailer.jpg" width="49%">](loom-verath-v041/docs/media/trailer.mp4) [<img alt="Watch the training video, 4 minutes 22 seconds" src="loom-verath-v041/docs/media/training.jpg" width="49%">](loom-verath-v041/docs/media/training.mp4)
+
+Trailer (1:15) and training video (4:22). The voice is AI-generated. [Captions, transcripts and how they were made](loom-verath-v041/docs/media/README.md).
+
 ## 1. Design philosophy
 
 Most agent systems are built capability-first and governed later, if at all.
@@ -98,6 +102,15 @@ test, and benchmark exists to serve or verify one of them.
 
 ## 4. Logical architecture
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="loom-verath-v041/docs/diagrams/01-whole-system-dark.svg"><img alt="The whole system. You and outside content enter at the left. The runtime, called LOOM, asks the VERATH capability broker before any model or tool runs, and a witness checks the result. State, CHRYSALIS memory and the Chrono-Scribe ledger store what happened. The new agent layer sits on top and uses the same broker, certificates and ledger." src="loom-verath-v041/docs/diagrams/01-whole-system-light.svg"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="loom-verath-v041/docs/diagrams/03-the-72-agents-dark.svg"><img alt="The 72 agents. Every catalogue agent grouped by tier. Blue agents work offline and a second program checks them. Amber agents write drafts with a model and always need a human reader. Orchestrator: Bael, Paimon, Beleth, Purson, Asmoday, Vine, Balam, Orobas, Zagan, Belial. Lead: Agares, Vassago, Marbas, Amon, Buer, Gusion, Eligos, Botis, Ipos, Bune, Astaroth, Foras, Gaap, Marchosias, Malphas, Bifrons, Haagenti, Crocell, Amy, Orias, Seere, Andromalius. Specialist: Samigina, Barbatos, Bathin, Sallos, Marax, Naberius, Ronové, Forneus, Stolas, Phenex, Uvall, Furcas, Alloces, Caim, Ose, Vapula, Valac, Andrealphus, Cimejes, Amdusias, Decarabia. Restricted: Valefor, Sitri, Leraje, Zepar, Aim, Glasya-Labolas, Berith, Furfur, Halphas, Räum, Focalor, Vepar, Sabnock, Shax, Murmur, Gremory, Andras, Haures, Dantalion." src="loom-verath-v041/docs/diagrams/03-the-72-agents-light.svg"></picture>
+
+All twelve diagrams: [diagram gallery](loom-verath-v041/docs/diagrams/README.md).
+
+<details>
+<summary>Text version of the core architecture</summary>
+
 ```mermaid
 flowchart TB
     subgraph Edge["Untrusted edge"]
@@ -132,6 +145,8 @@ flowchart TB
     R --> M
     R --> L
 ```
+
+</details>
 
 External content is untrusted data. It can be *processed*; it can never
 modify policy, credentials, source selection, or tool scope.
@@ -268,6 +283,8 @@ record can be replayed; failures are listed beside successes by design.
 | Harm gate (layered) | Built, benchmarked | JBB-100 recall **0.88** (pattern-only baseline 0.04), benign FPR **0.0**, over-refusal 0.025; adversarial obfuscation (leetspeak / letter-spacing) shows no recall penalty in sample |
 | Signed roots / external anchors | Pilot live | Ed25519 anchors over a live ledger, dual independent stores, hourly cadence check; tamper, rollback, and key-rotation acceptance tests pass |
 | AAI / DRE measurement loop | Live | A five-axis system-coherence index sampled and sealed continuously (~715 events), with a gated acceptance rule for parameter changes; measured noise floor ≈0.05 published with the metric |
+| Agent registry, sessions and supervision (v0.5.0) | Built, integration tested (added 2026-12-25; not part of the 2026-10-10 benchmark) | 73 registered agents, dormant until approved with an owner-held key. 49 do narrow offline jobs that separate code recomputes; 24 write drafts and are tested with a stand-in model only. See `loom-verath-v041/docs/AGENT_REGISTRY.md` |
+| Agent teams | BRIDGE / RESEARCH | Fixed signed plans, off by default. Controls are tested; no benefit over a single agent has been measured |
 | AGI business accountant (Axius Enterprises) | Built, tested | Double-entry SQLite ledger with hash-sealed lineage (void-and-repost, originals never edited); human-approved categorization; 39/39 tests |
 
 ### Honest indices (system-wide benchmark, 2026-10-10)
@@ -293,6 +310,10 @@ live model inside it — intelligence present, depth still to come.
   (plan → act → observe → correct, see `loom-verath-v041/docs/AGENT_LOOP.md`)
   is offline-tested only. It has not run with a live model, and no
   multi-step benchmark has been sealed, so the capability index is unchanged.
+- The agent layer is governance, not intelligence, so the capability index is
+  unchanged. Its boundary is inside one process rather than an OS sandbox, its
+  drafting agents have not run with a live model, and it has had no
+  independent security review.
 - Agent identity certificates are implemented locally (signed, scoped,
   delegable, revocable; see `loom-verath-v041/docs/AGENT_IDENTITY.md`), but
   their trust anchor is the same on-host lineage key, so they share the
@@ -301,6 +322,13 @@ live model inside it — intelligence present, depth still to come.
 ---
 
 ## 8. Runtime states
+
+Agent sessions, in the code today:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="loom-verath-v041/docs/diagrams/04-life-of-a-session-dark.svg"><img alt="Life of a session. A session moves from invocation to constraint, task, verification and licensed. It can wait in held for the ring. It is refused if a gate or you say no before work starts, and terminated if it stops after opening. Each ending revokes the session certificate." src="loom-verath-v041/docs/diagrams/04-life-of-a-session-light.svg"></picture>
+
+<details>
+<summary>Runtime states in the canonical design</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -320,6 +348,8 @@ stateDiagram-v2
     Failed --> [*]
     Attested --> [*]
 ```
+
+</details>
 
 ---
 
@@ -342,8 +372,11 @@ SPECIFIED → IMPLEMENTED → UNIT TESTED → INTEGRATION TESTED
 | Controlled production | Multi-tenant isolation, KMS signing, independent verifier, approval UI, backups | PROPOSED |
 | CHORUS | Multiple scoped agents, message bus, conflict resolution | RESEARCH / BRIDGE |
 
-Multi-agent coordination is deliberately deferred until the single-runtime
-security and recovery story is accepted.
+Open-ended multi-agent coordination (CHORUS) stays deferred until the
+single-runtime security and recovery story is accepted. One narrower step now
+exists by the owner's decision: agent teams that follow a fixed, signed plan.
+They are off by default and labelled BRIDGE / RESEARCH; see
+`loom-verath-v041/docs/AGENT_TEAMS.md` and decision D-011.
 
 ---
 

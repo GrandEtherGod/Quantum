@@ -27,6 +27,12 @@ Outside the boundary:
 
 ## Forge lane
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/02-agent-layer-dark.svg"><img alt="The agent layer. The registry uses agent certificates and your ring. Sessions use child certificates and the ledger. Supervision uses replay and encryption. Teams use sessions. The core never imports this layer." src="diagrams/02-agent-layer-light.svg"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/10-data-model-dark.svg"><img alt="Data model. The four new tables are registry entries, sessions, approvals and quarantine. They link to agent certificates and to the ledger. Twelve older tables are listed below. Main columns only." src="diagrams/10-data-model-light.svg"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/12-build-and-deployment-dark.svg"><img alt="Build and deployment. The package has 44 modules and one dependency. GitHub tests each change on three Python versions, then builds a wheel. The reference stage exists. The pilot, controlled production and CHORUS stages are proposed or research only." src="diagrams/12-build-and-deployment-light.svg"></picture>
+
 | Component | Inputs | Outputs and state | Boundary / failure mode | Tests |
 |---|---|---|---|---|
 | State Substrate | Key, typed JSON value, expected version | Versioned state and history | Stale write, invariant violation, direct DB bypass | CAS, bounds, monotonicity, identity continuity |
@@ -41,6 +47,11 @@ Outside the boundary:
 | CodePet Transaction | Task, typed file operations, named tests | Diff, approval hash, atomic writes, results, rollback snapshot | Stale files, traversal, symlinks, secrets, test failure | Apply, denial, tamper, staleness, rollback tests |
 | Provider Boundary | Explicit task and selected safe context | Untrusted typed proposal candidate | Context leakage, hostile model output, endpoint redirect | Consent, HTTPS host allowlist, no redirects, full local revalidation |
 | Review Service | Local bearer token and JSON schemas | Dashboard and bounded proposal lifecycle API | Token theft, remote exposure, request flooding | Authentication, body limit, loopback binding, security headers |
+| Agent Registry | Catalogue entry, ring signature | Signed, versioned entries; dormant by default | Lost or stolen ring, on-host lineage key | Forged and replayed signatures, tampered rows, exact names |
+| Agent Sessions | Agent, capability, inputs, named files | One checked result, one revoked certificate | In-process boundary only, not an OS sandbox | All seven gates, slot races, crash and reopen, path escapes |
+| Agent Supervision | Inputs, files, output | `verified`, `escalated` or `quarantined` | Cannot prove that prose is true | One damaged output per offline job must be caught |
+
+Agent teams are BRIDGE / RESEARCH. See [AGENT_REGISTRY.md](AGENT_REGISTRY.md), [AGENT_SESSIONS.md](AGENT_SESSIONS.md), [AGENT_TEAMS.md](AGENT_TEAMS.md) and the [diagrams](diagrams/README.md). Core modules never import the agent layer; `runtime.py` attaches it only when asked.
 
 ## Temple lane
 

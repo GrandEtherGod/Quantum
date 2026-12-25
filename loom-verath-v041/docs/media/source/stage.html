@@ -1,0 +1,206 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#0D1420;color:#EDF2F9;font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif}
+#top{position:absolute;left:80px;top:44px;font-size:30px;font-weight:650;color:#A9B8CB}
+#top b{color:#B99AF7;margin-right:14px}
+#bar{position:absolute;left:0;top:0;height:6px;background:#B99AF7}
+#view{position:absolute;inset:0}
+#cap{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:38px;line-height:1.3;font-weight:550}
+#cap span{background:#070B12;padding:8px 22px;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.abs{position:absolute}
+.svg{position:absolute;left:50%;top:104px;height:800px;transform:translateX(-50%)}
+.svg svg{height:100%;display:block}
+.term{position:absolute;left:150px;right:150px;top:118px;height:790px;background:#070B12;border:2px solid #34445C;border-radius:18px;overflow:hidden}
+.term header{height:52px;background:#172133;color:#A9B8CB;font-size:22px;line-height:52px;padding-left:26px}
+.term pre{font:27px/1.42 "JetBrains Mono","DejaVu Sans Mono",monospace;padding:24px 34px;white-space:pre}
+.cmd{color:#EDF2F9}.cmd i{color:#57CB98;font-style:normal}.out{color:#A9B8CB}.cut{color:#6E819B}
+.ln{display:block;border-radius:6px;padding:0 10px;margin:0 -10px}
+.big{position:absolute;left:160px;right:160px;top:50%;transform:translateY(-58%)}
+.big div{font-size:88px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.big .sm{font-size:42px;font-weight:500;letter-spacing:0;color:#A9B8CB;line-height:1.6}
+.grid{position:absolute;left:100px;right:100px;top:150px;display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.grid p{height:66px;line-height:63px;border:2px solid;border-radius:33px;text-align:center;font-size:24px;font-weight:600;white-space:nowrap}
+.key{position:absolute;left:100px;top:98px;font-size:26px;color:#A9B8CB}
+</style>
+<div id="view"></div><div id="top"></div><div id="bar"></div><div id="cap"><span></span></div>
+<script>
+let D, V, scenes, total, layers = [];
+const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const clean = w => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+function build(data, name) {
+  D = data; V = name; let t = 0;
+  scenes = D.script[V].map((s, i) => {
+    const words = D.words[s.id], lead = i ? 0.45 : 0.7, end = words.at(-1)[2];
+    const scene = {...s, words, start: t, lead, length: lead + end + (i === D.script[V].length - 1 ? 2.6 : 0.75)};
+    t += scene.length; return scene;
+  });
+  total = t;
+  document.getElementById('top').hidden = V === 'trailer';
+  for (const s of scenes) {
+    s.caps = captions(s);
+    s.at = (word, n = 1) => {
+      let k = 0;
+      for (const w of s.words) if (clean(w[0]) === word && ++k === n) return s.lead + w[1];
+      throw Error(`${s.id}: no word ${word} ${n}`);
+    };
+    s.shots = SHOTS[s.id](s).map(([from, make]) => { const el = document.createElement('div'); el.className = 'abs'; el.style.inset = 0;
+      document.getElementById('view').append(el); return {from, el, draw: make(el, s)}; });
+  }
+  return {total, starts: scenes.map(s => ({id: s.id, start: s.start, lead: s.lead, chapter: s.chapter, caps: s.caps}))};
+}
+
+function captions(s) {
+  const out = []; let now = [];
+  for (const w of s.words) {
+    now.push(w);
+    const text = now.map(x => x[0]).join(' ');
+    if (/[.?!]$/.test(w[0]) && text.length <= 24 && out.length && !/[.?!]$/.test(out.at(-1).at(-1)[0])) { out.at(-1).push(...now); now = []; }
+    else if (/[.?!]$/.test(w[0]) && text.length > 24 || text.length > 58 || /[,:]$/.test(w[0]) && text.length > 40) { out.push(now); now = []; }
+  }
+  if (now.length) { if (now.map(x => x[0]).join(' ').length < 20 && out.length) out.at(-1).push(...now); else out.push(now); }
+  return out.map((c, i) => ({from: s.lead + c[0][1], to: i + 1 < out.length ? s.lead + out[i + 1][0][1] : s.lead + c.at(-1)[2] + 0.5, text: c.map(x => x[0]).join(' ')}));
+}
+
+// Draw one moment. Returns a key; equal keys mean an identical picture.
+function draw(t) {
+  const s = scenes.findLast(x => x.start <= t + 1e-6), u = t - s.start, key = [s.id];
+  for (const other of scenes) for (const shot of other.shots) if (other !== s) shot.el.style.display = 'none';
+  const fade = Math.min(ease(u / 0.35), ease((s.length - u) / 0.3));
+  s.shots.forEach((shot, i) => {
+    const next = s.shots[i + 1], on = u >= shot.from && (!next || u < next.from);
+    shot.el.style.display = on ? '' : 'none';
+    if (!on) return;
+    const o = Math.min(fade, i ? ease((u - shot.from) / 0.3) : 1).toFixed(3);
+    shot.el.style.opacity = o; key.push(i, o, shot.draw(u, u - shot.from));
+  });
+  const cap = s.caps.find(c => u >= c.from - 0.05 && u < c.to);
+  const span = document.querySelector('#cap span'); span.textContent = cap ? cap.text : ''; span.style.visibility = cap ? '' : 'hidden';
+  if (V === 'training') {
+    const n = scenes.indexOf(s) + 1;
+    document.getElementById('top').innerHTML = `<b>${n}</b>${s.chapter}`;
+  }
+  const bar = V === 'training' ? Math.round(1920 * t / total / 4) * 4 : 0;
+  document.getElementById('bar').style.width = bar + 'px';
+  return key.concat(cap ? cap.text : '', bar).join('|');
+}
+
+/* ---- pictures ---- */
+const text = lines => (el) => {
+  el.innerHTML = '<div class="big">' + lines.map(l => `<div class="${l[2] || ''}" style="color:${l[3] || ''}">${l[1]}</div>`).join('') + '</div>';
+  const divs = [...el.querySelectorAll('.big div')];
+  return u => lines.map((l, i) => { const p = ease((u - l[0]) / 0.5).toFixed(3); divs[i].style.opacity = p; divs[i].style.transform = `translateY(${(1 - p) * 26}px)`; return p; }).join();
+};
+
+const diagram = (name, revealBy, marks = []) => (el) => {
+  el.innerHTML = `<div class="svg">${D.diagrams[name]}</div>`;
+  const svg = el.querySelector('svg'), parts = [...svg.querySelectorAll(':scope > g')], step = revealBy / parts.length;
+  const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number), ns = 'http://www.w3.org/2000/svg';
+  el.querySelector('.svg').style.cssText += `;height:${Math.min(800, 1720 * H / W)}px;top:${104 + (800 - Math.min(800, 1720 * H / W)) / 2}px`;
+  const shade = document.createElementNS(ns, 'path'), ring = document.createElementNS(ns, 'rect');
+  shade.setAttribute('fill', '#0D1420'); shade.setAttribute('fill-rule', 'evenodd');
+  ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', '#EDF2F9'); ring.setAttribute('stroke-width', 3); ring.setAttribute('rx', 16);
+  svg.append(shade, ring);
+  return (u, v) => {
+    const k = parts.map((g, i) => { const p = ease((v - i * step) / 0.4).toFixed(2); g.style.opacity = p; return p; });
+    const mark = marks.findLast(m => u >= m[0]);
+    let o = 0;
+    if (mark && mark[1]) {
+      const [x, y, w, h] = mark[1]; o = ease((u - mark[0]) / 0.25);
+      shade.setAttribute('d', `M0 0H${W}V${H}H0ZM${x} ${y}V${y + h}H${x + w}V${y}Z`);
+      for (const [n, q] of Object.entries({x, y, width: w, height: h})) ring.setAttribute(n, q);
+    }
+    shade.style.opacity = (0.62 * o).toFixed(3); ring.style.opacity = o.toFixed(3);
+    return k.join() + o.toFixed(3) + (mark ? mark[0] : '');
+  };
+};
+
+// Long lines wrap, with nothing removed.
+const wrap = line => { const out = []; while (line.length > 92) { const at = line.lastIndexOf(' ', 92); out.push(line.slice(0, at)); line = '      ' + line.slice(at + 1); } return [...out, line]; };
+
+// steps: {from, shot, show:[regex...], lit:[[time, regex]...]} or {from, cmd} for a command with no output shown.
+const terminal = steps => (el) => {
+  el.innerHTML = '<div class="term"><header>~/demo</header><pre></pre></div>';
+  const pre = el.querySelector('pre');
+  const blocks = steps.map(st => {
+    const rec = st.shot && D.recording[st.shot], cmd = (st.cmd || rec.command).replace(/ (--(?:input|file|ring|key-dir)) /g, (m, a, i) => (i - (cmdBreak = cmdBreak || 0) > 44 ? (cmdBreak = i, ` \\\n    ${a} `) : m));
+    cmdBreak = 0;
+    const lines = []; let skipped = false;
+    if (rec) for (const line of rec.output) {
+      if (!st.show || st.show.some(r => r.test(line))) { if (skipped) lines.push(['cut', '...']); skipped = false; wrap(line).forEach(x => lines.push(['out', x, line])); }
+      else skipped = true;
+    }
+    return {...st, cmd, lines};
+  });
+  return u => {
+    const now = blocks.findLast(b => u >= b.from) || blocks[0], keep = blocks.filter(b => u >= b.from && b.from >= (now.clear ? now.from : blocks.findLast(x => x.clear && u >= x.from)?.from ?? 0));
+    let html = '';
+    for (const b of keep) {
+      const n = Math.floor((u - b.from) * 60), typed = b.cmd.slice(0, Math.max(0, n)), done = b.from + b.cmd.length / 60 + 0.25;
+      html += `<span class="ln cmd"><i>$</i> ${esc(typed)}${n < b.cmd.length ? '▌' : ''}</span>`;
+      b.lines.forEach(([kind, line, whole = line], i) => {
+        if (u < done + i * 0.04) return;
+        const lit = (b.lit || []).find(([at, r]) => u >= at && r.test(whole));
+        html += `<span class="ln ${kind}"${lit ? ` style="background:${lit[2] || '#1D3A63'};color:#fff"` : ''}>${esc(line)}</span>`;
+      });
+    }
+    if (pre.dataset.html !== html) { pre.innerHTML = html; pre.dataset.html = html; }
+    if (pre.scrollHeight > 738) throw Error('terminal overflow ' + pre.scrollHeight + ' ' + now.cmd);
+    if (pre.scrollWidth > 1616) throw Error('terminal too wide ' + now.cmd);
+    let h = 0; for (let i = 0; i < html.length; i++) h = (h * 31 + html.charCodeAt(i)) | 0;
+    return h;
+  };
+};
+let cmdBreak = 0;
+
+const COLOURS = {offline: '#78ACFF', draft: '#F0B04F', both: '#B99AF7'};
+const agents = (key, light) => (el) => {
+  el.innerHTML = `<div class="key">${key}</div><div class="grid">${D.agents.map(a => `<p>${a.name}</p>`).join('')}</div>`;
+  const ps = [...el.querySelectorAll('p')];
+  return (u, v) => ps.map((p, i) => {
+    const shown = ease((v - i * 0.012) / 0.3), on = ease(light(D.agents[i], i, u)), c = COLOURS[D.agents[i].kind];
+    p.style.opacity = shown.toFixed(2); p.style.borderColor = on > 0.05 ? c : '#34445C'; p.style.color = on > 0.5 ? '#EDF2F9' : '#7F90A8';
+    p.style.background = `${c}${Math.round(on * 56).toString(16).padStart(2, '0')}`;
+    return shown.toFixed(2) + on.toFixed(2);
+  }).join();
+};
+
+const gate = i => [32, 141 + 79 * i, 1136, 76];
+const SHOTS = {
+  t1: s => [[0, text([[s.at('ai'), 'AI agents can do more every month.'], [s.at('so'), 'Who gave them permission?', '', '#F0B04F'], [s.at('and'), 'Could you prove it?', '', '#B99AF7']])]],
+  t2: s => [[0, diagram('01-whole-system', 4)]],
+  t3: s => [[0, agents('', (a, i, u) => (u - s.at('approve') - i * 0.02) / 0.4)]],
+  t4: s => [[0, diagram('05-seven-gates', 1.4, [[s.at('exact') - .1, gate(0)], [s.at('right') - .1, gate(1)], [s.at('budget') - .1, gate(2)], [s.at('fixed') - .1, gate(3)],
+    [s.at('your') - .1, gate(4)], [s.at('verdict') - .1, gate(5)], [s.at('close') - .1, gate(6)]])]],
+  t5: s => [[0, terminal([{from: 0.3, shot: 'office', lit: [[s.at('answer'), /message/, '#5A2323']]}])]],
+  t6: s => [[0, diagram('07-a-team-at-work', 2.6)], [s.at('and') - .1, terminal([{from: s.at('and'), shot: 'tampered', show: [/"ledger"/, /failed_seq/, /event_hash_mismatch/, /^  "valid"/, /^[{}]/], lit: [[s.at('changed') - .3, /failed_seq|mismatch|^  "valid": false/, '#5A2323']]}])]],
+  t7: s => [[0, text([[s.at("it's"), 'A tested prototype.'], [s.at('for'), 'One person. One computer.', 'sm'], [s.at('the'), 'Code, tests and limits are in the repository.', 'sm']])],
+    [s.at('loom') - .2, text([[s.at('loom') - .1, 'LOOM × VERATH', '', '#B99AF7'], [s.at('agents'), 'Agents you can check.'], [s.at('check') + .5, 'github.com/GrandEtherGod/Quantum &nbsp;·&nbsp; AI-generated voice', 'sm']])]],
+
+  v01: s => [[0, text([[0.2, 'LOOM × VERATH', '', '#B99AF7'], [s.at('welcome') + .3, 'Your first agent, in five minutes'], [s.at('the') - .1, 'Real terminal output, shortened. Three dots mark each cut.', 'sm'], [s.at('the') + 1, 'The voice is AI-generated.', 'sm']])]],
+  v02: s => [[0, terminal([{from: s.at('open'), cmd: 'cd loom-verath-v041'}, {from: s.at('make'), cmd: 'python -m venv .venv && . .venv/bin/activate'}, {from: s.at('install'), cmd: 'python -m pip install -e .'},
+    {from: s.at('afterwards'), shot: 'help', show: [/usage/, /^    (run|resume|approve|show|list) /]}])]],
+  v03: s => [[0, terminal([{from: s.at('ring', 2) - .1, shot: 'ring', lit: [[s.at('registers'), /registered/], [s.at('active'), /agents_active/], [s.at('move'), /key_file|next/, '#5A4312']]}])]],
+  v04: s => [[0, agents('<span style="color:#78ACFF">Offline, checked</span> &nbsp;&nbsp; <span style="color:#F0B04F">Model draft</span> &nbsp;&nbsp; <span style="color:#B99AF7">Both</span>',
+    (a, i, u) => (u - (a.kind === 'offline' ? s.at('offline') : a.kind === 'draft' ? s.at('drafts') : s.at('samigina')) - i * 0.008) / 0.4)]],
+  v05: s => [[0, terminal([{from: s.at('ratify') - 5, shot: 'ratify', lit: [[s.at('entry'), /entry_id/], [s.at('key'), /key_file/], [s.at('approval'), /"status"/]]}])]],
+  v06: s => [[0, terminal([{from: 0.4, shot: 'run', show: [/entry_id/, /"files": \[/, /^    "report/, /"output"/, /found/, /"line"/, /"state"/, /verdict/],
+    lit: [[s.at('file'), /^    "report/], [s.at('finds'), /found|"line"/], [s.at('verdict'), /verdict/, '#14503A']]}])]],
+  v07: s => [[0, diagram('05-seven-gates', 1.6, [[s.at('name') - .1, gate(0)], [s.at('job') - .1, gate(1)], [s.at('budget') - .1, gate(2)], [s.at('scope') - .1, gate(3)], [s.at('your') - .1, gate(4)],
+    [s.at('verdict') - .1, gate(5)], [s.at('close') - .1, gate(6)]])]],
+  v08: s => [[0, terminal([{from: 0.4, shot: 'office', lit: [[s.at('gate'), /message/, '#5A2323']]}, {from: s.at('misspell') - .3, shot: 'name', lit: [[s.at('refused'), /message/, '#5A2323']]}])]],
+  v09: s => [[0, terminal([{from: s.at('haures') - .4, shot: 'held', show: [/capability/, /"state"/], lit: [[s.at('held'), /"state"/, '#5A4312']]},
+    {from: s.at('approve') - .3, shot: 'approve', show: [/ring_approved/, /"state"/], lit: [[s.at('approve') + 1.6, /ring_approved/]]},
+    {from: s.at('resume') - .1, clear: true, shot: 'resume', show: [/entry_id/, /"state"/, /all_unchanged/, /verdict/], lit: [[s.at('here'), /all_unchanged/, '#14503A']]}])]],
+  v10: s => [[0, diagram('08-supervision', 2, [[s.at('verified') - .1, [734, 120, 432, 104]], [s.at('escalated') - .1, [734, 252, 432, 104]], [s.at('quarantined') - .1, [734, 384, 432, 104]], [s.at('third') - .3, [600, 550, 284, 94]]])]],
+  v11: s => [[0, terminal([{from: s.at('write') - .4, shot: 'plan', show: [/^\{/, /"name"/, /"steps"/, /"id"/, /"entry_id"/, /"capability"/]}])],
+    [s.at('purson') - .3, diagram('07-a-team-at-work', 1, [[s.at('purson') - .1, [424, 120, 352, 120]], [s.at('botis') - .1, [50, 332, 348, 168]], [s.at('asmoday') - .1, [426, 332, 348, 168]], [s.at('andromalius') - .1, [802, 332, 348, 168]], [s.at('ring') - .2, [34, 120, 312, 120]], [s.at('worker') - .2, [28, 286, 1144, 236]]])],
+    [s.at('three') - 1.6, terminal([{from: s.at('three') - 1.5, shot: 'team', show: [/^          "(entry_id|verdict)/, /^    "verdict"/], lit: [[s.at('three', 2), /"verdict"/, '#14503A']]}])]],
+  v12: s => [[0, terminal([{from: s.at('verify') - .6, shot: 'verify', show: [/"agent_certificates"/, /"registry"/, /"sessions": \{/, /"ledger"/, /"checked": 1\d\d/, /^  "valid"/], lit: [[s.at('ledger'), /"ledger"/], [s.at('certificates'), /"agent_certificates"/], [s.at('registry'), /"registry"/], [s.at('session'), /"sessions"/], [s.at('valid'), /^  "valid"/, '#14503A']]},
+    {from: s.at('run') - .2, clear: true, shot: 'tampered', show: [/"ledger"/, /failed_seq/, /event_hash_mismatch/, /^  "valid"/], lit: [[s.at('fails'), /^  "valid"|mismatch/, '#5A2323'], [s.at('names'), /failed_seq/, '#5A2323']]}])]],
+  v13: s => [[0, text([[0.2, 'Know the limits'], [s.at('this'), 'A tested prototype, not a finished product', 'sm'], [s.at('its'), 'Not a sandbox against hostile code', 'sm'], [s.at('the', 2), 'Drafting agents: no live model run yet', 'sm'], [s.at('and'), "The runtime's own key is on the same computer", 'sm']])]],
+  v14: s => [[0, text([[0.2, 'Start small', '', '#B99AF7'], [s.at('start'), 'One agent. One file.'], [s.at('thanks'), 'loom-verath-v041/docs in github.com/GrandEtherGod/Quantum', 'sm']])]],
+};
+</script>

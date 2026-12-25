@@ -15,6 +15,8 @@
 
 ## Trust boundaries
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/11-trust-boundaries-dark.svg"><img alt="Trust boundaries. The ring stays with you. The runtime, keys and records stay on this computer. Files and model output are untrusted data. A model provider sees text only if you turn it on and sign. The process boundary is not an operating system sandbox." src="diagrams/11-trust-boundaries-light.svg"></picture>
+
 1. Command input enters the classifier.
 2. Temple concepts cross into Forge only through Bridge Contracts.
 3. Candidate selection crosses into execution only through Four Gates.
@@ -25,8 +27,12 @@
 8. A CodePet file change crosses into a workspace only after schema validation, freshness checks, and change-hash-bound approval.
 9. Repository code crosses into execution only through a fixed test profile with no shell and a bounded timeout.
 10. Selected source context crosses to an external model only after secret checks, affirmative consent, and HTTPS host allowlisting.
+11. An agent's authority crosses into the registry only through a ring signature over its exact entry.
+12. Agent work crosses into a result only through an open session, a live session certificate and a separate check.
 
 ## Threats and controls
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/09-ledger-and-anchors-dark.svg"><img alt="Ledger and anchors. Each ledger event contains the hash of the one before it. Signed anchors copy the latest hash to a separate store. Verification compares the two and reports a mismatch if history was edited or rolled back." src="diagrams/09-ledger-and-anchors-light.svg"></picture>
 
 | Threat | Current control | Residual risk / production requirement |
 |---|---|---|
@@ -49,6 +55,13 @@
 | CodePet journal tampering | Project-local append-only hash chain and verification-before-append | A privileged attacker can rewrite the complete chain; externally anchor signed roots for stronger evidence |
 | Service exposure | Random bearer token, constant-time comparison, loopback default, body limit, no CORS, CSP and no-store headers | Bearer token is not a durable identity; remote deployment needs TLS, authn/authz, CSRF analysis, rate limiting, and log policy |
 | Provider exfiltration | Explicit context list, secret scans, per-call consent, HTTPS host allowlist, no redirects, size and timeout bounds | Selected non-secret source still leaves the host; provider retention, jurisdiction, and training terms need review before activation |
+| Agent given power without you | Ring key held outside the runtime; signature covers entry hash, revision and counter | First ring is trusted on first use; a stolen ring can approve anything until replaced |
+| Agent exceeds its job | Named files, fixed actions, narrower session certificate checked on every call | Enforced inside one process; hostile code there could bypass it. Needs OS isolation |
+| Session never ends | Expiry, sweep at start and before each open, confirmed revocation | Sweep runs only when the runtime runs |
+| Budget race | Counting and opening share one write transaction | One database only; no distributed limit |
+| Wrong result accepted | Second method recomputes every offline job; drafts never reach `verified` | A shared mistake in the specification would pass both |
+| Personal data in agent files | Redaction agent, encrypted quarantine, hashes instead of content in the ledger | Pattern matching misses names, addresses and new formats; results themselves are stored encrypted on the same host as the key |
+| Team used to borrow power | Every worker needs its own credential and gates; lead signs each dispatch; one level deep | You can still write and sign a bad plan |
 
 ## Abuse cases exercised
 
@@ -69,6 +82,13 @@
 - forced unit-test failure → all affected files restored;
 - missing service token or remote bind without authorization → denied;
 - external provider without consent, HTTPS, or an allowlisted host → denied.
+- forged, replayed or altered ring signature → refused;
+- near-miss agent name or a job outside its entry → refused and recorded;
+- file changed after approval, path escape or link → refused;
+- two connections racing for the last session slot → one wins;
+- crash during a session or team → certificates revoked on the next open;
+- damaged output from any offline agent → quarantined;
+- team plan changed after approval, circular plan, or worker trying to lead → refused.
 
 ## Non-goals
 

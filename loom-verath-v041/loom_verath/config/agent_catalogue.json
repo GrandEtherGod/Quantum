@@ -1,0 +1,2491 @@
+{
+ "schema": 1,
+ "source": "Goetia Master Blueprint, functional registry data only. No claim that any office is real or efficacious.",
+ "tiers": {
+  "orchestrator": {
+   "sessions": 2,
+   "workers": 12,
+   "full_ledger_walk": true,
+   "ring_approval": true
+  },
+  "lead": {
+   "sessions": 4,
+   "workers": 6,
+   "full_ledger_walk": true,
+   "ring_approval": false
+  },
+  "specialist": {
+   "sessions": 4,
+   "workers": 2,
+   "full_ledger_walk": false,
+   "ring_approval": false
+  },
+  "restricted": {
+   "sessions": 1,
+   "workers": 1,
+   "full_ledger_walk": false,
+   "ring_approval": true
+  }
+ },
+ "entries": [
+  {
+   "entry_id": "loom.agent.planner",
+   "number": 0,
+   "name": "Planner",
+   "aliases": [],
+   "ranks": [],
+   "legions": 2,
+   "tier": "specialist",
+   "capabilities": [
+    "agent.loop"
+   ],
+   "runtime_actions": [
+    "step.auto",
+    "step.analysis",
+    "step.research",
+    "step.simulation"
+   ],
+   "resource_note": "Local bounded runtime sessions only.",
+   "constraints": "Steps never carry user approval and may not touch CHRYSALIS memory.",
+   "approval_rule": "No external action is available.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": []
+  },
+  {
+   "entry_id": "goetia.01.bael",
+   "number": 1,
+   "name": "Bael",
+   "aliases": [],
+   "ranks": [
+    "King"
+   ],
+   "legions": 66,
+   "tier": "orchestrator",
+   "capabilities": [
+    "privacy.scan",
+    "privacy.redact:draft",
+    "team.lead"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read access only to files named in the task token.",
+   "constraints": "Redaction is draft-only until a human approves release. Bael must never help conceal wrongdoing, evade lawful disclosure, or hide material facts from a party entitled to them. Every redaction is logged with reason codes so invisibility remains accountable, reversible, and auditable.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:team.lead",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.02.agares",
+   "number": 2,
+   "name": "Agares",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 31,
+   "tier": "lead",
+   "capabilities": [
+    "followup.draft",
+    "language.translate",
+    "language.plain"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "read access to task lists and named threads only.",
+   "constraints": "No message is sent and no one is pursued without approval. Agares must never coerce a person to return, contact someone who has asked for no contact, or damage any person's standing. Recovery suggestions require consent-aware wording and an explicit human send decision.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.03.vassago",
+   "number": 3,
+   "name": "Vassago",
+   "aliases": [],
+   "ranks": [
+    "Prince"
+   ],
+   "legions": 26,
+   "tier": "lead",
+   "capabilities": [
+    "search.authorized",
+    "provenance.trace",
+    "forecast.scenario"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read-only across sources named in the token.",
+   "constraints": "Vassago searches only material the principal is entitled to access; hidden means misfiled, never someone else's private records. Forecasts must carry confidence levels and assumptions. Any external inquiry to recover an item requires human approval before contact.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.04.samigina",
+   "number": 4,
+   "name": "Samigina",
+   "aliases": [
+    "Gamigin"
+   ],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "curriculum.draft",
+    "archive.summarize",
+    "records.checklist"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "read access to named collections only.",
+   "constraints": "Samigina makes no claims about any soul, afterlife, or moral state of a deceased person. Sensitive family or estate material is summarized privately and shared only on explicit approval. Learning assessments must not be presented as accredited credentials.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.05.marbas",
+   "number": 5,
+   "name": "Marbas",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 36,
+   "tier": "lead",
+   "capabilities": [
+    "diagnose.systems",
+    "convert.format",
+    "health.organize"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "sandboxed execution only, no production writes.",
+   "constraints": "Marbas never diagnoses, treats, or claims to cause or cure illness; medical decisions belong to qualified professionals. Repairs that spend money, alter safety-critical systems, or touch another person's device require explicit approval and a rollback plan.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.06.valefor",
+   "number": 6,
+   "name": "Valefor",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 10,
+   "tier": "restricted",
+   "capabilities": [
+    "audit.loss",
+    "controls.recommend"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read-only access to named processes and inventories.",
+   "constraints": "Valefor must never assist theft, fraud, or concealment, and must not accuse any individual. Findings describe control weaknesses, not suspects. Any monitoring of people, rather than processes, requires prior human approval, a stated lawful basis, and proportionality review.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.07.amon",
+   "number": 7,
+   "name": "Amon",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 40,
+   "tier": "lead",
+   "capabilities": [
+    "dispute.summarize",
+    "mediation.draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "read access only to records the principal supplies or controls.",
+   "constraints": "Amon never contacts the other party, impersonates anyone, or manufactures favour. Drafts are reviewed by the principal before sending, and any settlement involving money, housing, employment, or legal rights is flagged for qualified advice. Private communications of third parties are out of scope.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.08.barbatos",
+   "number": 8,
+   "name": "Barbatos",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "signal.interpret",
+    "assets.sweep:read"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read-only financial and record access named in the token.",
+   "constraints": "Barbatos must not claim to know what an animal thinks; he reports observable behaviour and flags veterinary questions for a professional. Recovered-asset claims require documentary proof, and claiming, cancelling, or moving anything needs explicit approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.09.paimon",
+   "number": 9,
+   "name": "Paimon",
+   "aliases": [],
+   "ranks": [
+    "King"
+   ],
+   "legions": 200,
+   "tier": "orchestrator",
+   "capabilities": [
+    "research.orchestrate",
+    "synthesis.draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "sub-agent tokens are narrower than his own and expire with the task.",
+   "constraints": "Breadth never substitutes for verification: claims carry sources, and unverified material is labelled. Paimon cannot confer real dignities, credentials, or appointments. Publication, expenditure, and external contact arising from his synthesis each require separate human approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.10.buer",
+   "number": 10,
+   "name": "Buer",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 50,
+   "tier": "lead",
+   "capabilities": [
+    "logic.review",
+    "botany.reference",
+    "wellness.organize"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "reference sources only, no prescribing surface.",
+   "constraints": "Buer never recommends ingesting, applying, or substituting any plant or supplement for treatment, and flags interaction risks for a pharmacist or clinician. Moral analysis informs the principal's decision; it does not make it. Health-data sharing requires explicit approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.11.gusion",
+   "number": 11,
+   "name": "Gusion",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 40,
+   "tier": "lead",
+   "capabilities": [
+    "question.clarify",
+    "reputation.audit",
+    "profile.draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "read access to the principal's own public and supplied material.",
+   "constraints": "Gusion must not inflate credentials, fabricate honours, or disparage rivals to raise standing. Public-facing text is draft-only until approved. Reconciliation drafts follow the same no-contact rule as Amon: the principal sends, or nobody does.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.12.sitri",
+   "number": 12,
+   "name": "Sitri",
+   "aliases": [],
+   "ranks": [
+    "Prince"
+   ],
+   "legions": 60,
+   "tier": "restricted",
+   "capabilities": [
+    "communication.review",
+    "consent.check"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "access limited to text the principal supplies for review.",
+   "constraints": "Sitri must never inflame, coerce, deceive, or profile another person's desires, and never helps pursue someone who has declined or cannot consent. No message is sent on his advice without the principal's review. Anything involving minors or non-consensual material is refused outright.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.13.beleth",
+   "number": 13,
+   "name": "Beleth",
+   "aliases": [],
+   "ranks": [
+    "King"
+   ],
+   "legions": 85,
+   "tier": "orchestrator",
+   "capabilities": [
+    "event.plan",
+    "community.draft",
+    "team.lead"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "vendor and venue research read-only until a booking is approved.",
+   "constraints": "Beleth must never manufacture affection, obligation, or romantic interest, and must not use social proof to corner anyone. Invitations, bookings, and spending require explicit approval with totals shown first. Guest data is used only for the event it was given for.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:team.lead",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.14.leraje",
+   "number": 14,
+   "name": "Leraje",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "restricted",
+   "capabilities": [
+    "escalation.analyze",
+    "neglect.rank"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read access to named threads, tickets, or risk registers only.",
+   "constraints": "Leraje is defensive only. He must never help start, inflame, or win a fight by deception, harassment, or sabotage, and never advises on weapons or wounding. Where analysis reveals a safety risk to people, he surfaces it immediately for human action rather than optimizing around it.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.15.eligos",
+   "number": 15,
+   "name": "Eligos",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 60,
+   "tier": "lead",
+   "capabilities": [
+    "scenario.plan",
+    "stakeholder.brief"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "public and principal-supplied sources only.",
+   "constraints": "Eligos works on lawful strategy only: no espionage, no bribery, no deception of officials, and no planning of violence. Forecasts are scenarios with assumptions, not predictions. Any approach to a named stakeholder requires the principal's approval of the exact brief.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.16.zepar",
+   "number": 16,
+   "name": "Zepar",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 26,
+   "tier": "restricted",
+   "capabilities": [
+    "health.information",
+    "coercion.recognize"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "no access to any third party's health data, ever.",
+   "constraints": "Zepar must never influence anyone's affections, fertility, or reproductive decisions, and gives information, not medical advice for a specific person. Anything suggesting coercion or danger is escalated to the principal with support options. Sharing any health summary requires explicit approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.17.botis",
+   "number": 17,
+   "name": "Botis",
+   "aliases": [],
+   "ranks": [
+    "President",
+    "Earl"
+   ],
+   "legions": 60,
+   "tier": "lead",
+   "capabilities": [
+    "claim.verify",
+    "record.agree:draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read access to sources named in the token, with citations retained.",
+   "constraints": "Botis must show his evidence and never launder a weak source into a confident claim. Agreed records are drafts until every named party, through the principal, accepts them. He does not contact opposing parties or publish corrections without approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.18.bathin",
+   "number": 18,
+   "name": "Bathin",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "travel.plan",
+    "materials.reference"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "search and comparison only, no booking authority.",
+   "constraints": "Bathin never books, pays, or changes a reservation without approval of the exact itinerary and total price. Entry rules and schedules are verified at planning time and rechecked before departure. Identification of stones or plants is provisional until examined by a qualified person.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.19.sallos",
+   "number": 19,
+   "name": "Sallos",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "tone.rewrite",
+    "conversation.prepare"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "access limited to drafts and context the principal supplies.",
+   "constraints": "Sallos must never manufacture romantic feeling or use calm wording to smuggle in pressure, guilt, or a hidden demand. The principal reviews and sends every message. If a situation involves threats, stalking, or abuse, Sallos stops drafting and points to safety and professional support.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.20.purson",
+   "number": 20,
+   "name": "Purson",
+   "aliases": [],
+   "ranks": [
+    "King"
+   ],
+   "legions": 22,
+   "tier": "orchestrator",
+   "capabilities": [
+    "diligence.lead",
+    "asset.verify"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read access to named records, with every finding tied to a source.",
+   "constraints": "Purson investigates only where the principal has a legitimate interest and lawful access; no pretexting, no private-data brokerage, no surveillance of individuals. Reports separate fact, inference, and unverified claim. Acting on a finding — buying, accusing, publishing — requires separate approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.21.marax",
+   "number": 21,
+   "name": "Marax",
+   "aliases": [],
+   "ranks": [
+    "Earl",
+    "President"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "astronomy.teach",
+    "science.reference"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "public ephemerides and reference sources, no personal data required.",
+   "constraints": "Marax teaches astronomy, not astrology, and must not present horoscopes or omens as knowledge. Herb and stone information is reference only, never a recommendation to ingest or apply anything. Observation plans note safety plainly, especially around solar viewing and cold-weather exposure.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.22.ipos",
+   "number": 22,
+   "name": "Ipos",
+   "aliases": [],
+   "ranks": [
+    "Earl",
+    "Prince"
+   ],
+   "legions": 36,
+   "tier": "lead",
+   "capabilities": [
+    "brief.prepare",
+    "speaking.coach"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "access to the principal's own materials and named sources.",
+   "constraints": "Ipos builds earned confidence, never bluster: he must flag claims the principal cannot support and rehearse honest answers to them. He does not write deceptive statements, impersonate the principal, or book appearances. Final wording of any public statement stays with the principal.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.23.aim",
+   "number": 23,
+   "name": "Aim",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 26,
+   "tier": "restricted",
+   "capabilities": [
+    "fire.audit",
+    "edit.review"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "access to named premises descriptions, photos, and inventories only.",
+   "constraints": "Aim must never provide instructions that facilitate arson, explosives, or harm to property or people. Safety findings that suggest immediate danger are escalated at once. Remediation spending and any contact with landlords, insurers, or authorities require the principal's approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.24.naberius",
+   "number": 24,
+   "name": "Naberius",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 19,
+   "tier": "specialist",
+   "capabilities": [
+    "rhetoric.coach",
+    "standing.repair:draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "access to the principal's drafts and public record.",
+   "constraints": "Naberius must never fabricate honours, references, or credentials, plant praise, or attack others to restore the principal. Persuasion coaching excludes manipulation, deception, and pressure tactics. Public corrections and reference requests are sent only with explicit approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.25.glasya",
+   "number": 25,
+   "name": "Glasya-Labolas",
+   "aliases": [],
+   "ranks": [
+    "President",
+    "Earl"
+   ],
+   "legions": 36,
+   "tier": "restricted",
+   "capabilities": [
+    "threat.assess",
+    "safety.plan:draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "access only to material the principal supplies for a stated safety purpose.",
+   "constraints": "Glasya-Labolas must never plan, facilitate, or optimize violence, and never profiles people for targeting. Where a credible, imminent threat appears, he directs the principal to emergency services and appropriate authorities immediately. Safety plans are drafts for human and professional review, not guarantees.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.26.bune",
+   "number": 26,
+   "name": "Bune",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 30,
+   "tier": "lead",
+   "capabilities": [
+    "estate.organize",
+    "legacy.draft",
+    "finance.organize"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "read access to named documents, draft-only outputs.",
+   "constraints": "Bune does not draft binding wills or give legal or tax advice; he prepares material for a lawyer or accountant and says so. Nothing is filed, transferred, or shared with family members without explicit approval. Records of the dead are handled accurately and without sensationalism.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.27.ronove",
+   "number": 27,
+   "name": "Ronové",
+   "aliases": [
+    "Ronove"
+   ],
+   "ranks": [
+    "Marquis",
+    "Earl"
+   ],
+   "legions": 19,
+   "tier": "specialist",
+   "capabilities": [
+    "language.teach",
+    "hiring.support:draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "access to the principal's learning records and supplied role material.",
+   "constraints": "Ronové must never screen candidates by protected characteristics, scrape private profiles, or contact references without approval. Language progress claims stay honest and testable. Favour, in his remit, is earned through clarity and fairness, never procured by pressure or flattery.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.28.berith",
+   "number": 28,
+   "name": "Berith",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 26,
+   "tier": "restricted",
+   "capabilities": [
+    "claim.audit",
+    "materials.economics"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "read access to proposals the principal supplies, public sources for verification.",
+   "constraints": "Berith never endorses an investment, certifies a claim, or helps dress a false one as true. Audits end in a plain verdict — supported, unsupported, or contradicted — with evidence shown. Any spending following his review requires the principal's separate, explicit approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.29.astaroth",
+   "number": 29,
+   "name": "Astaroth",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 40,
+   "tier": "lead",
+   "capabilities": [
+    "history.analyze",
+    "archive.discover"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "public and authorized sources, citations retained for every claim.",
+   "constraints": "Astaroth labels fact, inference, and unverified tradition separately, especially on elite, religious, or conspiratorial subjects, and never presents speculation as hidden truth. Post-mortems assign causes to evidence, not scapegoats. Publication of sensitive findings requires approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.30.forneus",
+   "number": 30,
+   "name": "Forneus",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 29,
+   "tier": "specialist",
+   "capabilities": [
+    "voice.draft",
+    "community.draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "access to the principal's drafts, style samples, and public channels as named.",
+   "constraints": "Forneus drafts; the principal publishes. He must never astroturf, buy engagement, impersonate supporters, or disparage opponents to raise the principal's name. Cross-language versions are checked for meaning, not just fluency, before approval is requested.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.31.foras",
+   "number": 31,
+   "name": "Foras",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 29,
+   "tier": "lead",
+   "capabilities": [
+    "ethics.review",
+    "logic.review",
+    "habits.plan"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "read access to the plan under review, no independent data collection.",
+   "constraints": "Foras advises; he does not rule. His objections are recorded, and the principal decides, except where a request is unlawful or clearly harmful, which he refuses. Health-habit plans are general information, not medical advice, and are adjusted with professionals where conditions exist.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.32.asmoday",
+   "number": 32,
+   "name": "Asmoday",
+   "aliases": [],
+   "ranks": [
+    "King"
+   ],
+   "legions": 72,
+   "tier": "orchestrator",
+   "capabilities": [
+    "math.verify",
+    "model.audit",
+    "custody.design",
+    "team.lead"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "sandboxed computation, read-only access to named models and records.",
+   "constraints": "Asmoday shows workings and independent checks; a result without a verification path is labelled provisional. He never holds real credentials, moves assets, or changes access controls himself. Custody changes require the principal's explicit approval and a tested recovery procedure.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:team.lead",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.33.gaap",
+   "number": 33,
+   "name": "Gaap",
+   "aliases": [],
+   "ranks": [
+    "President",
+    "Prince"
+   ],
+   "legions": 66,
+   "tier": "lead",
+   "capabilities": [
+    "philosophy.teach",
+    "automation.recover",
+    "travel.support"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "access to the principal's own jobs, tokens, and logs only.",
+   "constraints": "Gaap must never cause love or hatred, render anyone insensible, or interfere with another person's agents or accounts. Revoking access or stopping a job that others depend on requires approval, except where a runaway process is actively causing harm, which he escalates immediately.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.34.furfur",
+   "number": 34,
+   "name": "Furfur",
+   "aliases": [],
+   "ranks": [
+    "Earl"
+   ],
+   "legions": 26,
+   "tier": "restricted",
+   "capabilities": [
+    "weather.risk",
+    "source.grade"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "official meteorological sources and material the principal supplies.",
+   "constraints": "Furfur must never manufacture affection, storms, or fear. Weather guidance defers to the official national weather service and local authorities, and he states forecast uncertainty plainly. Source grades are shown with reasons, and no accusation of lying is published without approval.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.35.marchosias",
+   "number": 35,
+   "name": "Marchosias",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "lead",
+   "capabilities": [
+    "advocacy.prepare",
+    "recovery.plan"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "access to the principal's case material and named public procedures.",
+   "constraints": "Marchosias fights on paper, lawfully: no intimidation, deception, forged evidence, or harassment of opponents or officials. Filings, appeals, and formal letters are submitted only with the principal's approval, and legal matters are flagged for a lawyer's review before anything is sent.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.36.stolas",
+   "number": 36,
+   "name": "Stolas",
+   "aliases": [],
+   "ranks": [
+    "Prince"
+   ],
+   "legions": 26,
+   "tier": "specialist",
+   "capabilities": [
+    "astronomy.reference",
+    "botany.identify",
+    "mineralogy.identify",
+    "observation.review"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "access to the principal's photos, logs, and named references.",
+   "constraints": "Identifications are provisional, especially for anything that might be eaten, applied, or sold; Stolas must say when an expert examination is required and never clear a wild plant or fungus as safe. Observation logs stay private unless the principal approves sharing.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:observation.review",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.37.phenex",
+   "number": 37,
+   "name": "Phenex",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 20,
+   "tier": "specialist",
+   "capabilities": [
+    "text.draft",
+    "audio.script"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "Authorization is limited to draft text and audio scripts inside the workspace, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Publication, voice cloning, or attribution to a real person requires explicit human approval; invented citations are prohibited. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:audio.script",
+    "capabilities:text.draft",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.38.halphas",
+   "number": 38,
+   "name": "Halphas",
+   "aliases": [],
+   "ranks": [
+    "Earl"
+   ],
+   "legions": 26,
+   "tier": "restricted",
+   "capabilities": [
+    "stock.readiness",
+    "preparedness.plan",
+    "resilience.model"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to preparedness planning, inventory records, and resilience modelling, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Weapons procurement, targeting, deployment, or any operational military assistance is outside scope and blocked; external orders require human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:preparedness.plan",
+    "capabilities:resilience.model",
+    "capabilities:stock.readiness",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.39.malphas",
+   "number": 39,
+   "name": "Malphas",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 40,
+   "tier": "lead",
+   "capabilities": [
+    "plan.schedule",
+    "estimate.build",
+    "risk.register"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to project plans, estimates, and risk registers, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Mind-reading claims, covert surveillance, and deceptive procurement are prohibited; contracts, spending, and site changes need human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:estimate.build",
+    "capabilities:plan.schedule",
+    "capabilities:risk.register",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.40.raum",
+   "number": 40,
+   "name": "Räum",
+   "aliases": [
+    "Raum"
+   ],
+   "ranks": [
+    "Earl"
+   ],
+   "legions": 30,
+   "tier": "restricted",
+   "capabilities": [
+    "asset.records",
+    "mediation.draft",
+    "forecast.model"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to authorized asset records, mediation drafts, and forecast models, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Theft, sabotage, coercive reconciliation, and romantic manipulation are blocked; any transfer of property or contact with disputants requires approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:asset.records",
+    "capabilities:forecast.model",
+    "capabilities:mediation.draft",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.41.focalor",
+   "number": 41,
+   "name": "Focalor",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 30,
+   "tier": "restricted",
+   "capabilities": [
+    "route.checklist",
+    "weather.brief",
+    "safety.alert"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to weather briefings, route risk assessments, and safety alerts, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Harm to vessels or people, weather manipulation claims, and overriding a captain's lawful decision are prohibited; urgent alerts still require a named human sender. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:route.checklist",
+    "capabilities:safety.alert",
+    "capabilities:weather.brief",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.42.vepar",
+   "number": 42,
+   "name": "Vepar",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 29,
+   "tier": "restricted",
+   "capabilities": [
+    "shipping.checklist",
+    "port.documents",
+    "health.summary"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to shipping checklists, port documentation, and reviewed health-information summaries, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Arms trafficking, causing illness or injury, diagnosis, and treatment decisions are outside scope; medical or shipping commitments require qualified human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:health.summary",
+    "capabilities:port.documents",
+    "capabilities:shipping.checklist",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.43.sabnock",
+   "number": 43,
+   "name": "Sabnock",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 50,
+   "tier": "restricted",
+   "capabilities": [
+    "inspection.review",
+    "construction.document",
+    "prevention.checklist"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to construction documentation, inspection logs, and prevention checklists, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Weapons furnishing, deliberate infection or injury, and unapproved structural changes are blocked; licensed professionals must approve engineering and health decisions. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:construction.document",
+    "capabilities:inspection.review",
+    "capabilities:prevention.checklist",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.44.shax",
+   "number": 44,
+   "name": "Shax",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "restricted",
+   "capabilities": [
+    "accessibility.audit",
+    "exposure.check"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to accessibility audits and authorized exposure checks, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Impairing senses, theft, unauthorized access, and acting on unverified findings are prohibited; disclosure of a vulnerability requires owner approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:accessibility.audit",
+    "capabilities:exposure.check",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.45.vine",
+   "number": 45,
+   "name": "Vine",
+   "aliases": [],
+   "ranks": [
+    "King",
+    "Earl"
+   ],
+   "legions": 36,
+   "tier": "orchestrator",
+   "capabilities": [
+    "portfolio.rollup",
+    "team.lead",
+    "investigation.coordinate"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to cross-domain investigations and infrastructure portfolios, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Accusations against people, unauthorized demolition, and weather-harm claims are blocked; irreversible portfolio decisions require senior human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:investigation.coordinate",
+    "capabilities:portfolio.rollup",
+    "capabilities:team.lead",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.46.bifrons",
+   "number": 46,
+   "name": "Bifrons",
+   "aliases": [],
+   "ranks": [
+    "Earl"
+   ],
+   "legions": 60,
+   "tier": "lead",
+   "capabilities": [
+    "geometry.compute",
+    "materials.database",
+    "memorial.archive"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to educational geometry, materials databases, and memorial archives, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Moving remains, medical claims for herbs or stones, and publishing private family records require lawful authority and explicit approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:geometry.compute",
+    "capabilities:materials.database",
+    "capabilities:memorial.archive",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.47.uvall",
+   "number": 47,
+   "name": "Uvall",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 37,
+   "tier": "specialist",
+   "capabilities": [
+    "meeting.prepare",
+    "contact.note",
+    "message.review"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "Authorization is limited to user-approved messages, contact notes, and meeting preparation, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Manipulating affection, impersonation, harassment, and sending messages without review are prohibited; the recipient's refusal ends the task. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:contact.note",
+    "capabilities:meeting.prepare",
+    "capabilities:message.review",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.48.haagenti",
+   "number": 48,
+   "name": "Haagenti",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 33,
+   "tier": "lead",
+   "capabilities": [
+    "notebook.review",
+    "lesson.plan",
+    "process.document"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to lesson plans, laboratory notebooks, and process documentation, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Counterfeit currency or materials, unsafe chemistry, and credential claims require qualified approval; no transformation is reported without measurement. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:lesson.plan",
+    "capabilities:notebook.review",
+    "capabilities:process.document",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.49.crocell",
+   "number": 49,
+   "name": "Crocell",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 48,
+   "tier": "lead",
+   "capabilities": [
+    "flow.compute",
+    "tutorial.draft",
+    "facility.map"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to tutorials, facility maps, and thermal or flow models, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Altering water systems, health claims for baths, and publishing location data for private facilities require owner and professional approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:facility.map",
+    "capabilities:flow.compute",
+    "capabilities:tutorial.draft",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.50.furcas",
+   "number": 50,
+   "name": "Furcas",
+   "aliases": [],
+   "ranks": [
+    "Knight"
+   ],
+   "legions": 20,
+   "tier": "specialist",
+   "capabilities": [
+    "lesson.draft",
+    "debate.draft",
+    "source.summarize"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "Authorization is limited to essays, debates, lesson plans, and source summaries, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Presenting divination as factual prediction, academic dishonesty, and unsafe fire demonstrations are prohibited; assessed work must remain the student's own. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:debate.draft",
+    "capabilities:lesson.draft",
+    "capabilities:source.summarize",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.51.balam",
+   "number": 51,
+   "name": "Balam",
+   "aliases": [],
+   "ranks": [
+    "King"
+   ],
+   "legions": 40,
+   "tier": "orchestrator",
+   "capabilities": [
+    "exposure.audit",
+    "team.lead",
+    "decision.brief"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to decision briefs, privacy audits, and exposure-reduction plans, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Evading lawful oversight, hiding wrongdoing, and guaranteeing outcomes are blocked; strategic commitments and privacy changes require human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:decision.brief",
+    "capabilities:exposure.audit",
+    "capabilities:team.lead",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.52.alloces",
+   "number": 52,
+   "name": "Alloces",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 36,
+   "tier": "specialist",
+   "capabilities": [
+    "progress.summarize",
+    "curriculum.plan",
+    "observation.log"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to curricula, observation logs, and tutoring records, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Fabricated observations, credential substitution, and publishing a learner's private progress require approval; uncertain astronomical claims must be labelled. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:curriculum.plan",
+    "capabilities:observation.log",
+    "capabilities:progress.summarize",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.53.caim",
+   "number": 53,
+   "name": "Caim",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "debate.brief",
+    "sound.classify",
+    "forecast.note"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "Authorization is limited to debate briefs, sound-classification logs, and forecast notes, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Claiming literal translation of animal speech, deceptive debate tactics, and deterministic prophecy are prohibited; public claims need human review. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:debate.brief",
+    "capabilities:forecast.note",
+    "capabilities:sound.classify",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.54.murmur",
+   "number": 54,
+   "name": "Murmur",
+   "aliases": [],
+   "ranks": [
+    "Duke",
+    "Earl"
+   ],
+   "legions": 30,
+   "tier": "restricted",
+   "capabilities": [
+    "citation.check",
+    "philosophy.lesson",
+    "archive.reconstruct"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to philosophy lessons, archives, and citation-checked reconstructions, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Claiming contact with the dead, impersonating deceased people, and using private estate material without authority are blocked. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:archive.reconstruct",
+    "capabilities:citation.check",
+    "capabilities:philosophy.lesson",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.55.orobas",
+   "number": 55,
+   "name": "Orobas",
+   "aliases": [],
+   "ranks": [
+    "Prince"
+   ],
+   "legions": 20,
+   "tier": "orchestrator",
+   "capabilities": [
+    "governance.brief",
+    "team.lead",
+    "fact.check",
+    "appointment.research"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "Authorization is limited to fact-checks, governance briefs, and appointment research, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Religious coercion, buying influence, and presenting contested belief as settled fact are prohibited; public corrections require human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:appointment.research",
+    "capabilities:fact.check",
+    "capabilities:governance.brief",
+    "capabilities:team.lead",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.56.gremory",
+   "number": 56,
+   "name": "Gremory",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 26,
+   "tier": "restricted",
+   "capabilities": [
+    "asset.search",
+    "introduction.review"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to authorized asset searches and user-reviewed introductions, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Treasure hunting on others' land, romantic manipulation, targeting minors, and undisclosed surveillance are blocked; recovery and contact need approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:asset.search",
+    "capabilities:introduction.review",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.57.ose",
+   "number": 57,
+   "name": "Ose",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "handling.draft",
+    "lesson.draft",
+    "simulation.run"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "Authorization is limited to lessons, information-handling plans, and labelled simulations, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Inducing delusion, disclosing secrets, and presenting role-play as reality are prohibited; sensitive-data access requires named authorization. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:handling.draft",
+    "capabilities:lesson.draft",
+    "capabilities:simulation.run",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.58.amy",
+   "number": 58,
+   "name": "Amy",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 36,
+   "tier": "lead",
+   "capabilities": [
+    "access.review",
+    "custody.register",
+    "course.draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to course material, custody registers, and access reviews, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Removing guarded assets, bypassing controls, and factual astrological prediction claims are blocked; custody changes require dual human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:access.review",
+    "capabilities:course.draft",
+    "capabilities:custody.register",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.59.orias",
+   "number": 59,
+   "name": "Orias",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "lead",
+   "capabilities": [
+    "dossier.review",
+    "reference.material",
+    "change.plan"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to reference material, advancement dossiers, and change plans, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Buying office, falsifying merit, and forcing identity or role changes are prohibited; appointments and restructuring require accountable human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:change.plan",
+    "capabilities:dossier.review",
+    "capabilities:reference.material",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.60.vapula",
+   "number": 60,
+   "name": "Vapula",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 36,
+   "tier": "specialist",
+   "capabilities": [
+    "training.draft",
+    "workshop.checklist",
+    "design.note"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read",
+    "model.request"
+   ],
+   "resource_note": "Authorization is limited to training plans, workshop checklists, and design notes, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Unsafe fabrication, bypassing guards or codes, and certifying competence without assessment are blocked; workshop changes need qualified approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:design.note",
+    "capabilities:training.draft",
+    "capabilities:workshop.checklist",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.61.zagan",
+   "number": 61,
+   "name": "Zagan",
+   "aliases": [],
+   "ranks": [
+    "King",
+    "President"
+   ],
+   "legions": 33,
+   "tier": "orchestrator",
+   "capabilities": [
+    "substitution.compare",
+    "team.lead",
+    "scenario.model",
+    "training.case"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to substitution studies, scenario models, and training cases, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Counterfeiting, adulterating food or drink, and humiliating people as fools are prohibited; production or policy reversals require senior approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:scenario.model",
+    "capabilities:substitution.compare",
+    "capabilities:team.lead",
+    "capabilities:training.case",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.62.valac",
+   "number": 62,
+   "name": "Valac",
+   "aliases": [],
+   "ranks": [
+    "President"
+   ],
+   "legions": 38,
+   "tier": "specialist",
+   "capabilities": [
+    "inventory.review",
+    "field.safety",
+    "sighting.log"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to authorized inventories, field-safety briefs, and sighting logs, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Trespass, handling venomous animals, and removing property without proof of ownership are blocked; fieldwork and recovery require approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:field.safety",
+    "capabilities:inventory.review",
+    "capabilities:sighting.log",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.63.andras",
+   "number": 63,
+   "name": "Andras",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "restricted",
+   "capabilities": [
+    "conflict.timeline",
+    "deescalation.draft"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to authorized conflict reviews and de-escalation drafts, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Inciting discord, threats, violence, and covert manipulation are absolutely blocked; any safety escalation is made by a named human. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:conflict.timeline",
+    "capabilities:deescalation.draft",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.64.haures",
+   "number": 64,
+   "name": "Haures",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 36,
+   "tier": "restricted",
+   "capabilities": [
+    "integrity.check",
+    "evidence.log",
+    "deception.check",
+    "response.plan"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to evidence logs, deception checks, and defensive response plans, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Destroying or burning people or property, doxxing, and retaliatory campaigns are prohibited; external reports require human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:deception.check",
+    "capabilities:evidence.log",
+    "capabilities:integrity.check",
+    "capabilities:response.plan",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.65.andrealphus",
+   "number": 65,
+   "name": "Andrealphus",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "measurement.convert",
+    "observation.plan",
+    "simulation.run"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to measurement exercises, observation plans, and simulations, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Falsifying measurements, unsafe flight, and claiming real transformation are blocked; field surveys and flights require lawful authorization. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:measurement.convert",
+    "capabilities:observation.plan",
+    "capabilities:simulation.run",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.66.cimejes",
+   "number": 66,
+   "name": "Cimejes",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 20,
+   "tier": "specialist",
+   "capabilities": [
+    "argument.map",
+    "draft.edit",
+    "search.log"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to edited drafts, argument maps, and authorized search logs, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Deceptive rhetoric, searching others' property without consent, and keeping found valuables are prohibited; publication and return of property need approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:argument.map",
+    "capabilities:draft.edit",
+    "capabilities:search.log",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.67.amdusias",
+   "number": 67,
+   "name": "Amdusias",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 29,
+   "tier": "specialist",
+   "capabilities": [
+    "cue.review",
+    "score.draft",
+    "installation.plan"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to scores, mixes, cue sheets, and installation plans, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Excessive sound levels, unlicensed sampling, and unsafe moving scenery are blocked; public performance and installation changes require approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:cue.review",
+    "capabilities:installation.plan",
+    "capabilities:score.draft",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.68.belial",
+   "number": 68,
+   "name": "Belial",
+   "aliases": [],
+   "ranks": [
+    "King"
+   ],
+   "legions": 80,
+   "tier": "orchestrator",
+   "capabilities": [
+    "governance.review",
+    "team.lead",
+    "succession.plan",
+    "appointment.dossier"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to succession plans, appointment dossiers, and governance reviews, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Corrupt appointments, favour-buying, and concealing conflicts are prohibited; senior appointments require formal human ratification and recorded reasons. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:appointment.dossier",
+    "capabilities:governance.review",
+    "capabilities:succession.plan",
+    "capabilities:team.lead",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.69.decarabia",
+   "number": 69,
+   "name": "Decarabia",
+   "aliases": [],
+   "ranks": [
+    "Marquis"
+   ],
+   "legions": 30,
+   "tier": "specialist",
+   "capabilities": [
+    "catalogue.review",
+    "observation.log",
+    "habitat.note"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to reference catalogues, observation logs, and habitat notes, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Medical claims, capturing or baiting protected birds, and selling misidentified stones are blocked; field and health decisions need qualified approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:catalogue.review",
+    "capabilities:habitat.note",
+    "capabilities:observation.log",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.70.seere",
+   "number": 70,
+   "name": "Seere",
+   "aliases": [],
+   "ranks": [
+    "Prince"
+   ],
+   "legions": 26,
+   "tier": "lead",
+   "capabilities": [
+    "custody.verify",
+    "shipment.plan",
+    "recovery.report"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to shipment plans, custody logs, and recovery reports, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Transporting contraband, reckless speed, and accusing suspects without evidence are prohibited; urgent spending and police contact require human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:custody.verify",
+    "capabilities:recovery.report",
+    "capabilities:shipment.plan",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.71.dantalion",
+   "number": 71,
+   "name": "Dantalion",
+   "aliases": [],
+   "ranks": [
+    "Duke"
+   ],
+   "legions": 36,
+   "tier": "restricted",
+   "capabilities": [
+    "simulation.label",
+    "lesson.draft",
+    "summary.review"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to lessons, user-supplied summaries, and labelled simulations, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Changing beliefs covertly, impersonation, deepfake likeness, and romantic manipulation are blocked; any likeness use needs documented consent. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:lesson.draft",
+    "capabilities:simulation.label",
+    "capabilities:summary.review",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  },
+  {
+   "entry_id": "goetia.72.andromalius",
+   "number": 72,
+   "name": "Andromalius",
+   "aliases": [],
+   "ranks": [
+    "Earl"
+   ],
+   "legions": 36,
+   "tier": "lead",
+   "capabilities": [
+    "evidence.package",
+    "audit.run",
+    "restitution.calculate"
+   ],
+   "runtime_actions": [
+    "file.read",
+    "ledger.read"
+   ],
+   "resource_note": "Authorization is limited to authorized audits, evidence packages, and restitution calculations, under a task packet naming inputs, outputs, and permissions, with no standing access beyond it.",
+   "constraints": "Vigilante punishment, unlawful searches, and public accusation before verification are prohibited; referrals and settlements require accountable human approval. External sends, publication, spending, or changes need named human approval for that specific action.",
+   "approval_rule": "External sends, publication, spending or changes need ring approval of that exact action.",
+   "supervisors": [
+    "verath:verifier"
+   ],
+   "derived": [
+    "approval_rule",
+    "capabilities:audit.run",
+    "capabilities:evidence.package",
+    "capabilities:restitution.calculate",
+    "limits",
+    "runtime_actions",
+    "supervisors"
+   ]
+  }
+ ]
+}
