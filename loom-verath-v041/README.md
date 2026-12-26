@@ -91,6 +91,8 @@ loom-verath session run goetia.17.botis claim.verify \
 loom-verath verify
 ```
 
+`verify`, `pet-verify`, `agent-cert verify`, `registry replay`, `replay` and `replay-loop` exit with 0 if everything checks out, 4 if they find a problem, and 2 if they could not run. The two replay commands skip output that is not fixed, such as output from a model.
+
 Other useful commands:
 
 ```bash
