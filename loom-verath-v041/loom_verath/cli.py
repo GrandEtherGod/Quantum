@@ -144,7 +144,7 @@ def build_parser() -> argparse.ArgumentParser:
     replay = commands.add_parser("replay", help="Deterministically replay a session")
     replay.add_argument("session_id")
 
-    commands.add_parser("verify", help="Verify ledger, lineage, state, and database")
+    commands.add_parser("verify", help="Verify ledger, lineage, state, and database (exit 4 if invalid)")
     commands.add_parser("introspect", help="Show structured component state")
     for name, text in (
         ("anchor-seal", "Append a signed anchor for the ledger tip to an off-host custody store"),
@@ -357,7 +357,10 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "replay":
                 _print(runtime.replay(args.session_id))
             elif args.command == "verify":
-                _print(runtime.verify())
+                report = runtime.verify()
+                _print(report)
+                if not report["valid"]:
+                    return 4  # as anchor-verify does; 2 means the command itself failed
             elif args.command == "anchor-seal":
                 from .anchors import CustodyStore, LocalKeySigner, seal
 

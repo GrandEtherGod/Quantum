@@ -91,6 +91,8 @@ loom-verath session run goetia.17.botis claim.verify \
 loom-verath verify
 ```
 
+`verify` exits with 0 if everything checks out, 4 if something is invalid, and 2 if it could not run.
+
 Other useful commands:
 
 ```bash

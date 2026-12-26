@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +64,14 @@ class AgentCliTests(unittest.TestCase):
         self.assertIn("already pinned", self.call("ring-init", "--key-out", str(self.root / "two.pem"), code=2)["message"])
         self.assertFalse((self.root / "two.pem").exists())
         self.assertIn("outside", self.call("ring-init", "--key-out", str(self.root / "data" / "x.pem"), code=2)["message"])
+
+    def test_verify_exits_4_when_the_record_was_changed(self):
+        self.assertTrue(self.call("verify")["valid"])
+        database = next(path for path in (self.root / "data").iterdir() if path.suffix in {".db", ".sqlite", ".sqlite3"})
+        with contextlib.closing(sqlite3.connect(database)) as connection, connection:
+            connection.execute("UPDATE ledger SET actor='someone else' WHERE seq=3")
+        report = self.call("verify", code=4)
+        self.assertEqual((False, 3), (report["valid"], report["ledger"]["failed_seq"]))
 
     def test_team_run(self):
         self.ratify("goetia.20.purson", BOTIS, "goetia.32.asmoday", "goetia.72.andromalius")

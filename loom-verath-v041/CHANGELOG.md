@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `loom-verath verify` now exits with code 4 when the record is invalid. It used to print `"valid": false` and exit 0. Suite: 268 tests.
+
 - Added the agent registry in `agent_registry.py`: 72 catalogue agents plus the planner, all dormant until approved with an owner-held ring key. See `docs/AGENT_REGISTRY.md`.
 - Added governed sessions in `agent_sessions.py`: seven gates, hard session and worker limits, a certificate per session that is revoked at the end, and a sweep for expired work. See `docs/AGENT_SESSIONS.md`.
 - Added supervision in `supervision.py`: results are `verified`, `escalated` or `quarantined`; repeated failures tighten and then suspend an agent.
