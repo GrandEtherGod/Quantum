@@ -39,7 +39,7 @@
 | Direct state mutation | Supported API is centralized; invariants and ledger events are mandatory | Same-process code or direct SQLite access can bypass the API; production needs process/DB permissions and an independent witness service |
 | Ledger tampering | Hash chain, Merkle root, verification tests | A privileged attacker can rewrite the entire local database; publish signed roots to independent storage |
 | Memory disclosure | Fernet encryption and no plaintext ledger payload | Local key and database share one host; use OS/HSM key storage and process isolation |
-| Key theft | Owner-only key files | No password wrapping, rotation, secure enclave, or recovery ceremony in prototype |
+| Key theft | Owner-only key files, encrypted with a passphrase by `ring-init` or `keys protect` | Keys are in memory while the runtime is open; no secure enclave, automatic rotation or recovery. Runtimes never protected keep plain files |
 | Capability theft | Random bearer token; hash-only storage; expiry and revocation | Token is live in process memory; use authenticated principals, short TTL, audience binding, and isolated brokers |
 | Prompt or symbolic claim injection | Claim classification, Bridge Contracts, Four Gates, output labels | Rule-based classifier has coverage gaps; add adversarial evals and model-assisted screening without weakening deterministic gates |
 | Unsafe tool execution | Capability check occurs before local execution; no network/actuator tools exist | Future adapters expand the attack surface and require their own sandbox and threat model |
@@ -56,7 +56,8 @@
 | Service exposure | Random bearer token, constant-time comparison, loopback default, body limit, no CORS, CSP and no-store headers | Bearer token is not a durable identity; remote deployment needs TLS, authn/authz, CSRF analysis, rate limiting, and log policy |
 | Provider exfiltration | Explicit context list, secret scans, per-call consent, HTTPS host allowlist, no redirects, size and timeout bounds | Selected non-secret source still leaves the host; provider retention, jurisdiction, and training terms need review before activation |
 | Agent given power without you | Ring key held outside the runtime; signature covers entry hash, revision and counter | First ring is trusted on first use; a stolen ring can approve anything until replaced |
-| Agent exceeds its job | Named files, fixed actions, narrower session certificate checked on every call | Enforced inside one process; hostile code there could bypass it. Needs OS isolation |
+| Agent exceeds its job | Named files, fixed actions, narrower session certificate checked on every call | Gates are enforced in the main process; hostile code there could bypass them |
+| Hostile file takes over an offline agent | One-job process with no files, network, keys or privileges; result still checked | No system-call filter. Without namespaces the fallback could delete files by path. The main process also parses the file |
 | Session never ends | Expiry, sweep at start and before each open, confirmed revocation | Sweep runs only when the runtime runs |
 | Budget race | Counting and opening share one write transaction | One database only; no distributed limit |
 | Wrong result accepted | Second method recomputes every offline job; drafts never reach `verified` | A shared mistake in the specification would pass both |

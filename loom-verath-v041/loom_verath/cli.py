@@ -8,9 +8,13 @@ from pathlib import Path
 from typing import Any
 
 from .errors import LoomVerathError
+from .keystore import KEYS_ENV, RING_ENV, Asker, is_sealed, key_files, reseal
 from .runtime import LoomVerathRuntime
 from .codepet import CodePetWorkspace
 from .site_guide import SiteGuide
+
+
+NEW_ENV = "LOOM_VERATH_NEW_PASSPHRASE"
 
 
 def _print(value: Any) -> None:
@@ -29,7 +33,34 @@ def _load_credential(runtime: LoomVerathRuntime, cert_id: str, key_path: str):
     stored = runtime.agent_certs.get(cert_id)
     if stored is None:
         raise ValueError(f"Unknown agent certificate {cert_id!r}")
-    return AgentCredential.from_key_file(cert_id, stored["agent_id"], Path(key_path))
+    return AgentCredential.from_key_file(cert_id, stored["agent_id"], Path(key_path), runtime.key_passphrase)
+
+
+def _keys(args: argparse.Namespace, asker: Asker) -> dict[str, Any]:
+    """Show or change how key files are protected. Works on the files, so it can finish an interrupted change."""
+    ring = Path(args.ring) if args.ring else None
+    if ring is not None and args.key_dir:
+        raise ValueError("Give --ring or --key-dir, not both. The ring has its own passphrase.")
+    data_dir = Path(args.data_dir).expanduser().resolve()
+    targets = [(ring, "ring")] if ring is not None else key_files(data_dir, Path(args.key_dir) if args.key_dir else None)
+    if not targets:
+        raise ValueError(f"No key files found in {data_dir}.")
+    if args.keys_command != "status":
+        if ring is not None:
+            asker = Asker(RING_ENV, "the ring")
+        sealed = any(is_sealed(path.read_bytes()) for path, _ in targets)
+        if args.keys_command == "protect":
+            old = new = asker.current() if sealed else asker.new()
+        else:
+            old, new = asker.current, Asker(NEW_ENV, "these keys from now on").new()
+        changed = reseal(targets, old, new)
+        if ring is None and changed:
+            runtime = LoomVerathRuntime(data_dir, key_passphrase=new)
+            try:
+                runtime.ledger.append("keys_sealed", {"purposes": changed}, actor="founder")
+            finally:
+                runtime.close()
+    return {"keys": [{"file": str(path), "purpose": purpose, "sealed": is_sealed(path.read_bytes())} for path, purpose in targets]}
 
 
 def _agent_cert(runtime: LoomVerathRuntime, args: argparse.Namespace) -> Any:
@@ -57,8 +88,9 @@ def _agent_cert(runtime: LoomVerathRuntime, args: argparse.Namespace) -> Any:
                 ttl_seconds=args.ttl,
                 max_path_len=args.max_path_len,
             )
-        credential.write_key(key_out)
-        return {"certificate": ca.get(credential.cert_id), "key_file": str(key_out)}
+        sealed = runtime.keys_sealed
+        credential.write_key(key_out, runtime.key_passphrase if sealed else None)
+        return {"certificate": ca.get(credential.cert_id), "key_file": str(key_out), "key_sealed": sealed}
     if args.cert_command == "list":
         return ca.list_certificates()
     if args.cert_command == "verify":
@@ -111,6 +143,13 @@ def build_parser() -> argparse.ArgumentParser:
     agent.add_argument("--max-corrections", type=int, default=1)
     agent.add_argument("--cert", help="Run as the agent holding this certificate id")
     agent.add_argument("--key", help="Agent private key PEM for --cert")
+
+    keys = commands.add_parser("keys", help="Encrypt key files with a passphrase").add_subparsers(dest="keys_command", required=True)
+    for name, text in (("status", "Show which key files are encrypted"), ("protect", "Encrypt key files that are not"),
+                       ("passwd", "Change the passphrase")):
+        item = keys.add_parser(name, help=text)
+        item.add_argument("--key-dir", help="Also cover the agent key files in this directory")
+        item.add_argument("--ring", help="Only this ring key file. It has its own passphrase")
 
     cert = commands.add_parser("agent-cert", help="Issue, delegate, list, verify or revoke agent certificates")
     cert_commands = cert.add_subparsers(dest="cert_command", required=True)
@@ -289,6 +328,8 @@ def main(argv: list[str] | None = None) -> int:
             from .anchors import CustodyStore
 
             _print(CustodyStore(args.custody, args.ledger_id).status())
+        elif args.command == "keys":
+            _print(_keys(args, Asker(KEYS_ENV, "this runtime's keys")))
         elif args.command == "site-guide":
             site_guide = SiteGuide()
             if args.export:
@@ -300,7 +341,9 @@ def main(argv: list[str] | None = None) -> int:
 
             # verify and introspect attach the agent registry too, so they cover it.
             with_agents = args.command in {*AGENT_COMMANDS, "init", "introspect", "verify"}
-            runtime = LoomVerathRuntime(Path(args.data_dir), agent_registry=with_agents)
+            args.keys_asker = asker = Asker(KEYS_ENV, "this runtime's keys")
+            # Text seals the keys of a new runtime. The method only asks if a file turns out to be sealed.
+            runtime = LoomVerathRuntime(Path(args.data_dir), agent_registry=with_agents, key_passphrase=asker.known or asker.current)
             if args.command in {"init", "introspect"}:
                 _print(runtime.introspect())
             elif args.command in {"build-plan", "build-run"}:

@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -37,6 +36,7 @@ from .agent_identity import (
     _raw_public,
 )
 from .errors import CapabilityDenied
+from .keystore import Passphrase, read_key, write_key
 from .utils import canonical_json, load_json, sha256_hex, utc_now
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -88,23 +88,19 @@ class RatifierKey:
         return cls(Ed25519PrivateKey.generate())
 
     @classmethod
-    def load(cls, path: Path) -> "RatifierKey":
-        key = serialization.load_pem_private_key(Path(path).read_bytes(), password=None)
+    def load(cls, path: Path, passphrase: Passphrase = None) -> "RatifierKey":
+        key = serialization.load_pem_private_key(read_key(path, "ring", passphrase), password=None)
         if not isinstance(key, Ed25519PrivateKey):
             raise ValueError("The ring must be an Ed25519 private key.")
         return cls(key)
 
-    def write(self, path: Path) -> None:
-        """Write with owner-only permissions; refuse to overwrite."""
-        descriptor = os.open(Path(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(descriptor, "wb") as handle:
-            handle.write(
-                self.private_key.private_bytes(
-                    encoding=serialization.Encoding.PEM,
-                    format=serialization.PrivateFormat.PKCS8,
-                    encryption_algorithm=serialization.NoEncryption(),
-                )
-            )
+    def write(self, path: Path, passphrase: Passphrase = None) -> None:
+        """Write with owner-only permissions; refuse to overwrite. Sealed if a passphrase is given."""
+        write_key(path, self.private_key.private_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PrivateFormat.PKCS8,
+            encryption_algorithm=serialization.NoEncryption(),
+        ), "ring", passphrase)
 
     @property
     def public_key_b64(self) -> str:

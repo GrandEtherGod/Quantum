@@ -8,6 +8,7 @@ from typing import Any
 from cryptography.fernet import Fernet, InvalidToken
 
 from .db import Database
+from .keystore import Passphrase, load_or_create
 from .ledger import ChronoScribeLedger
 from .memory_index import BlindedTokenIndex, derive_index_key
 from .models import EvidenceState
@@ -17,18 +18,13 @@ from .utils import canonical_json, sha256_hex, tokenize, utc_now
 class ChrysalisMemory:
     """Encrypted episodic memory plus curated semantic crystals."""
 
-    def __init__(self, data_dir: Path, database: Database, ledger: ChronoScribeLedger):
+    def __init__(self, data_dir: Path, database: Database, ledger: ChronoScribeLedger, passphrase: Passphrase = None):
         self.database = database
         self.ledger = ledger
         key_dir = data_dir / "keys"
         key_dir.mkdir(parents=True, exist_ok=True)
         self.key_path = key_dir / "memory.fernet"
-        if self.key_path.exists():
-            key = self.key_path.read_bytes()
-        else:
-            key = Fernet.generate_key()
-            self.key_path.write_bytes(key)
-            self.key_path.chmod(0o600)
+        key = load_or_create(self.key_path, "memory", Fernet.generate_key, passphrase)
         self.cipher = Fernet(key)
         self.token_index = BlindedTokenIndex(database, derive_index_key(key))
         self._backfill_index_if_needed()

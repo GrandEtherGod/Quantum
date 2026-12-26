@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -36,6 +35,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from .errors import CapabilityDenied
+from .keystore import Passphrase, read_key, write_key
 from .utils import canonical_json, sha256_hex
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -95,15 +95,13 @@ class AgentCredential:
             encryption_algorithm=serialization.NoEncryption(),
         )
 
-    def write_key(self, path: Path) -> None:
-        """Write the private key with owner-only permissions; refuse to overwrite."""
-        descriptor = os.open(Path(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(descriptor, "wb") as handle:
-            handle.write(self.private_key_pem())
+    def write_key(self, path: Path, passphrase: Passphrase = None) -> None:
+        """Write the private key with owner-only permissions; refuse to overwrite. Sealed if a passphrase is given."""
+        write_key(path, self.private_key_pem(), "agent", passphrase)
 
     @classmethod
-    def from_key_file(cls, cert_id: str, agent_id: str, path: Path) -> "AgentCredential":
-        key = serialization.load_pem_private_key(Path(path).read_bytes(), password=None)
+    def from_key_file(cls, cert_id: str, agent_id: str, path: Path, passphrase: Passphrase = None) -> "AgentCredential":
+        key = serialization.load_pem_private_key(read_key(path, "agent", passphrase), password=None)
         if not isinstance(key, Ed25519PrivateKey):
             raise ValueError("Agent key must be an Ed25519 private key.")
         return cls(cert_id=cert_id, agent_id=agent_id, private_key=key)

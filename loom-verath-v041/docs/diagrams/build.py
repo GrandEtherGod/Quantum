@@ -446,14 +446,14 @@ def data_model() -> Drawing:
 def trust() -> Drawing:
     d = Drawing(698, "Trust boundaries", "What is trusted, what is not, and what never leaves.",
                 "The ring stays with you. The runtime, keys and records stay on this computer. Files and model output are untrusted data. "
-                "A model provider sees text only if you turn it on and sign. The process boundary is not an operating system sandbox.")
+                "A model provider sees text only if you turn it on and sign. Offline agents work in a separate process with no files, network or keys.")
     d.zone(32, 116, 270, 400, "You hold", "amber")
     d.card(50, 162, 234, 106, "The ring", "Approves agents and requests", "ring", "amber")
     d.card(50, 284, 234, 106, "Your judgement", "On every draft", "person", "amber")
     d.zone(338, 116, 524, 400, "This computer", "blue")
     d.card(358, 162, 236, 106, "Runtime", "Trusted code, one process", "gear", "blue")
-    d.card(608, 162, 236, 106, "Runtime keys", "Same host. Known gap", "key", "red")
-    d.card(358, 284, 236, 106, "Agents", "Only named files and actions", "team", "violet")
+    d.card(608, 162, 236, 106, "Runtime keys", "Passphrase, but same host", "key", "amber")
+    d.card(358, 284, 236, 106, "Agents", "Offline ones work shut in", "team", "violet")
     d.card(608, 284, 236, 106, "Records", "Results are encrypted", "data", "green")
     d.card(358, 406, 486, 92, "Your files", "Read as data. Text inside them cannot give orders", "doc", "amber")
     d.zone(898, 116, 270, 400, "Outside", "grey", dashed=True)
@@ -464,8 +464,8 @@ def trust() -> Drawing:
     d.arrow((862, 452), (898, 452), tone="blue")
     d.card(32, 546, 556, 126, "What the agent boundary stops", "Wrong files, wrong actions, late work, borrowed certificates, changed requests and results "
            "that a second method cannot repeat.", "shield", "green")
-    d.card(612, 546, 556, 126, "What it cannot stop", "Hostile code already running inside the same process. A stolen ring. A sentence that is fluent and false. "
-           "An operating system sandbox is still to do.", "stop", "red")
+    d.card(612, 546, 556, 126, "What it cannot stop", "Hostile code in the main process. A kernel bug. A stolen ring with its passphrase. "
+           "A sentence that is fluent and false.", "stop", "red")
     return d
 
 
