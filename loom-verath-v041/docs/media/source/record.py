@@ -32,7 +32,8 @@ def main() -> None:
         (folder / "report.txt").write_text("Revenue rose to 120.\n", encoding="utf-8")
         (folder / "sums.csv").write_text("id,expression,claimed\nq1,100+20,120\n", encoding="utf-8")
         (folder / "plan.json").write_text(json.dumps(PLAN, indent=2), encoding="utf-8")
-        env = {**os.environ, "COLUMNS": "90"}
+        env = {**os.environ, "COLUMNS": "90",
+               "LOOM_VERATH_PASSPHRASE": "demo passphrase one", "LOOM_VERATH_RING_PASSPHRASE": "demo passphrase two"}
 
         def run(name: str, command: str) -> dict:
             result = subprocess.run(["bash", "-c", command.replace("loom-verath", f'"{PROGRAM}"', 1)],

@@ -167,7 +167,8 @@ class AgreementTests(AgentCase):
     def agree(self, entry_id, capability, inputs, files):
         key = entry_id, capability
         context = type("Ctx", (), {
-            "file_names": tuple(files), "read": staticmethod(files.__getitem__), "text": staticmethod(lambda name: files[name].decode())})
+            "file_names": tuple(files), "read": staticmethod(files.__getitem__), "text": staticmethod(lambda name: files[name].decode()),
+            "run_sandboxed": staticmethod(lambda key, inputs, files, records: agent_executors.compute(key, "", inputs, files, records))})
         output = self.manager.executors[key].run(context, inputs)
         view = CheckView(self.runtime, "s", entry_id, capability, "2026-01-01T00:00:00.000000Z", inputs, files, output)
         self.assertEqual([], self.manager.supervisor.checks[key](view), (inputs, files, output))

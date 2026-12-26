@@ -47,4 +47,6 @@ Evidence state is attached to the source claim. An approved simulation Bridge Co
 | CL-018 | 49 catalogue agents do useful offline work whose result is recomputed by separate code | Forge | verified | 50 narrow jobs tested; each agent does only the listed job, not everything in its entry |
 | CL-019 | 24 catalogue agents write useful drafts | Bridge | plausible | Controls tested with a stand-in provider; draft quality is unmeasured |
 | CL-020 | Agent teams improve results | Bridge | not established | Team controls are tested; no benchmark compares a team with a single agent |
+| CL-022 | An offline agent's code cannot open a file or network connection, or read a key | Forge | verified | Hostile code tested at both isolation levels; no system-call filter and no independent review |
+| CL-023 | `ring-init` leaves no plain private key on disk | Forge | verified | Tested on new files; older copies and backups are not wiped |
 | CL-021 | Catalogue names give the agents supernatural or superhuman ability | Temple | unsupported | Names are labels only |

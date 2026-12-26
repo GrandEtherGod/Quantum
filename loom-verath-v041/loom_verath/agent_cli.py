@@ -14,13 +14,16 @@ from .agent_executors import offline_executors
 from .agent_identity import AgentCredential
 from .agent_jobs import JOBS
 from .agent_registry import RatifierKey, RegistryDenied
+from .agent_sandbox import MODES
 from .agent_sessions import PLANNER_KEY, SessionManager, WorkOrder
 from .agent_teams import TeamRunner, enable_teams, step_order
+from .keystore import RING_ENV, Asker, key_files, reseal
 from .providers import chatgpt_provider, claude_provider
 
 if TYPE_CHECKING:  # pragma: no cover
     from .runtime import LoomVerathRuntime
 
+OLD_RING_ENV = "LOOM_VERATH_OLD_RING_PASSPHRASE"
 COMMANDS = {"ring-init", "registry", "session", "team"}
 
 
@@ -28,6 +31,7 @@ def add_parsers(commands: Any) -> None:
     ring = commands.add_parser("ring-init", help="Make your ring key, pin its public half and load the dormant agents")
     ring.add_argument("--key-out", required=True, help="New private key file. Keep it off this computer")
     ring.add_argument("--old-ring", help="Current ring key, needed to replace it")
+    ring.add_argument("--plaintext-keys", action="store_true", help="Leave key files unencrypted (not advised)")
 
     registry = commands.add_parser("registry", help="See and approve registered agents").add_subparsers(dest="registry_command", required=True)
     listing = registry.add_parser("list", help="List agents, their status and their working jobs")
@@ -86,6 +90,8 @@ def _work_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--key-dir", required=True, help="Directory with the agent key files")
     parser.add_argument("--workspace", default=".", help="Agents can read named files under here only")
     parser.add_argument("--provider", choices=["claude", "chatgpt"], help="Turn on the drafting agents with this model provider")
+    parser.add_argument("--sandbox", choices=MODES, default="auto",
+                        help="required refuses to run an offline agent without full isolation; auto uses the best available")
     parser.add_argument("--model", help="Model id for --provider")
 
 
@@ -96,7 +102,8 @@ def _manager(runtime: "LoomVerathRuntime", args: argparse.Namespace, *, teams: b
             raise ValueError("--provider needs --model")
         make = {"claude": claude_provider, "chatgpt": chatgpt_provider}[args.provider]
         executors.update(draft_executors(runtime, lambda text: make(model=args.model, system_prompt=text)))
-    manager = SessionManager(runtime, workspace=getattr(args, "workspace", None), executors=executors, checks=checks, teams_enabled=teams)
+    manager = SessionManager(runtime, workspace=getattr(args, "workspace", None), executors=executors, checks=checks, teams_enabled=teams,
+                             sandbox=getattr(args, "sandbox", "auto"))
     return enable_teams(manager) if teams else manager
 
 
@@ -104,7 +111,7 @@ def _credential(runtime: "LoomVerathRuntime", entry_id: str, key_dir: str) -> Ag
     item = runtime.agent_registry.get(entry_id)
     if item["cert_id"] is None:
         raise RegistryDenied(f"{entry_id} is {item['status']}. Ratify it first.")
-    return AgentCredential.from_key_file(item["cert_id"], entry_id, Path(key_dir) / f"{item['cert_id']}.pem")
+    return AgentCredential.from_key_file(item["cert_id"], entry_id, Path(key_dir) / f"{item['cert_id']}.pem", runtime.key_passphrase)
 
 
 def _json_input(text: str) -> Any:
@@ -116,11 +123,17 @@ def _ring_init(runtime: "LoomVerathRuntime", args: argparse.Namespace) -> dict[s
     if target.is_relative_to(runtime.data_dir):
         raise ValueError("Keep the ring outside the runtime's data directory.")
     registry = runtime.agent_registry
-    old = RatifierKey.load(Path(args.old_ring)) if args.old_ring else None
+    old = RatifierKey.load(Path(args.old_ring), Asker(OLD_RING_ENV, "the old ring").current) if args.old_ring else None
     if registry.ratifier_public_key() is not None and old is None:
         raise RegistryDenied("A ring is already pinned. Give --old-ring to replace it.")
+    ring_secret = keys_secret = None
+    if not args.plaintext_keys:
+        ring_secret = args.ring_asker.new()
+        keys_secret = args.keys_asker.current() if runtime.keys_sealed else args.keys_asker.new()
+        if ring_secret == keys_secret:
+            raise ValueError("Give the ring a different passphrase from this computer's keys. Nothing was written.")
     ring = RatifierKey.generate()
-    ring.write(target)
+    ring.write(target, ring_secret)
     try:
         registry.pin_ratifier(ring.public_key_b64, signed_by=old)
     except BaseException:
@@ -128,7 +141,12 @@ def _ring_init(runtime: "LoomVerathRuntime", args: argparse.Namespace) -> dict[s
         raise
     if not registry.list_entries():
         registry.load_catalogue()
-    return {"ring_public_key": ring.public_key_b64, "key_file": str(target), "agents_registered": len(registry.list_entries()),
+    if keys_secret is not None:
+        sealed = reseal(key_files(runtime.data_dir), keys_secret, keys_secret)
+        if sealed:
+            runtime.ledger.append("keys_sealed", {"purposes": sealed}, actor="founder")
+    return {"ring_public_key": ring.public_key_b64, "key_file": str(target),
+            "ring_sealed": ring_secret is not None, "runtime_keys_sealed": runtime.keys_sealed, "agents_registered": len(registry.list_entries()),
             "agents_active": sum(item["status"] == "active" for item in registry.list_entries()),
             "next": "Move the key file off this computer. Anyone who has it can approve agents."}
 
@@ -149,18 +167,19 @@ def _registry(runtime: "LoomVerathRuntime", args: argparse.Namespace) -> Any:
         item = registry.get(args.entry_id)
         return {**item, "limits": registry.limits(item)}
     if command in {"ratify", "reinstate"}:
-        ring, folder, done = RatifierKey.load(Path(args.ring)), Path(args.key_dir), []
+        ring, folder, done = RatifierKey.load(Path(args.ring), args.ring_asker.current), Path(args.key_dir), []
         folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+        sealed = runtime.keys_sealed
         for entry_id in args.entry_ids:
             credential = getattr(registry, command)(entry_id, ring)
             path = folder / f"{credential.cert_id}.pem"
-            credential.write_key(path)
-            done.append({"entry_id": entry_id, "status": "active", "cert_id": credential.cert_id, "key_file": str(path)})
+            credential.write_key(path, runtime.key_passphrase if sealed else None)
+            done.append({"entry_id": entry_id, "status": "active", "cert_id": credential.cert_id, "key_file": str(path), "key_sealed": sealed})
         return done
     if command == "suspend":
         return registry.suspend(args.entry_id, actor="founder", reason=args.reason)
     if command == "strike":
-        return registry.strike(args.entry_id, RatifierKey.load(Path(args.ring)))
+        return registry.strike(args.entry_id, RatifierKey.load(Path(args.ring), args.ring_asker.current))
     return registry.replay()
 
 
@@ -175,14 +194,14 @@ def _session(runtime: "LoomVerathRuntime", args: argparse.Namespace) -> Any:
     manager = _manager(runtime, args)
     if command == "run":
         order = WorkOrder(args.entry_id, args.capability, _json_input(args.input), tuple(args.file), ttl_seconds=args.ttl)
-        ring = RatifierKey.load(Path(args.ring)) if args.ring else None
+        ring = RatifierKey.load(Path(args.ring), args.ring_asker.current) if args.ring else None
         session = manager.run(order, _credential(runtime, args.entry_id, args.key_dir), ring)
         return _with_output(manager, session)
     if command == "resume":
         entry_id = manager.row(args.session_id)["entry_id"]
         return _with_output(manager, manager.execute(args.session_id, _credential(runtime, entry_id, args.key_dir)))
     if command == "approve":
-        ring = RatifierKey.load(Path(args.ring))
+        ring = RatifierKey.load(Path(args.ring), args.ring_asker.current)
         return (manager.approve_output if args.output else manager.approve)(args.session_id, ring)
     if command == "reject":
         return manager.reject(args.session_id)
@@ -224,7 +243,7 @@ def _team(runtime: "LoomVerathRuntime", args: argparse.Namespace) -> Any:
         session = _with_output(manager, manager.show(args.session_id))
         return {**session, "workers": [manager.show(row["session_id"]) for row in manager.children(args.session_id)]}
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
-    ring = RatifierKey.load(Path(args.ring))
+    ring = RatifierKey.load(Path(args.ring), args.ring_asker.current)
     entries = {args.lead, *(step["entry_id"] for step in step_order(plan))}
     runner = TeamRunner(manager, {entry_id: _credential(runtime, entry_id, args.key_dir) for entry_id in entries})
     session = runner.open(args.lead, plan)
@@ -242,4 +261,5 @@ def _team(runtime: "LoomVerathRuntime", args: argparse.Namespace) -> Any:
 
 
 def run(runtime: "LoomVerathRuntime", args: argparse.Namespace) -> Any:
+    args.ring_asker = Asker(RING_ENV, "the ring")
     return {"ring-init": _ring_init, "registry": _registry, "session": _session, "team": _team}[args.command](runtime, args)

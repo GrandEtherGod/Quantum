@@ -48,7 +48,7 @@ Outside the boundary:
 | Provider Boundary | Explicit task and selected safe context | Untrusted typed proposal candidate | Context leakage, hostile model output, endpoint redirect | Consent, HTTPS host allowlist, no redirects, full local revalidation |
 | Review Service | Local bearer token and JSON schemas | Dashboard and bounded proposal lifecycle API | Token theft, remote exposure, request flooding | Authentication, body limit, loopback binding, security headers |
 | Agent Registry | Catalogue entry, ring signature | Signed, versioned entries; dormant by default | Lost or stolen ring, on-host lineage key | Forged and replayed signatures, tampered rows, exact names |
-| Agent Sessions | Agent, capability, inputs, named files | One checked result, one revoked certificate | In-process boundary only, not an OS sandbox | All seven gates, slot races, crash and reopen, path escapes |
+| Agent Sessions | Agent, capability, inputs, named files | One checked result, one revoked certificate | Only offline agents are sandboxed; gates run in the main process | All seven gates, slot races, hostile code in the sandbox, crash and reopen, path escapes |
 | Agent Supervision | Inputs, files, output | `verified`, `escalated` or `quarantined` | Cannot prove that prose is true | One damaged output per offline job must be caught |
 
 Agent teams are BRIDGE / RESEARCH. See [AGENT_REGISTRY.md](AGENT_REGISTRY.md), [AGENT_SESSIONS.md](AGENT_SESSIONS.md), [AGENT_TEAMS.md](AGENT_TEAMS.md) and the [diagrams](diagrams/README.md). Core modules never import the agent layer; `runtime.py` attaches it only when asked.
