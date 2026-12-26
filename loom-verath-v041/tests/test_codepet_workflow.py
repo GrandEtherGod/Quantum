@@ -298,6 +298,14 @@ class CodePetWorkflowTests(unittest.TestCase):
         self.assertFalse(runtime_path.exists())
         self.assertTrue(json.loads(output.getvalue())["valid"])
 
+    def test_pet_verify_exits_4_when_the_journal_was_changed(self):
+        text = self.pet.journal_path.read_text(encoding="utf-8")
+        self.pet.journal_path.write_text(text.replace("workspace_initialized", "something_else", 1), encoding="utf-8")
+        output = StringIO()
+        with redirect_stdout(output):
+            result = main(["pet-verify", str(self.root)])
+        self.assertEqual((4, False), (result, json.loads(output.getvalue())["valid"]))
+
 
 class CodePetServiceTests(unittest.TestCase):
     def test_authenticated_http_lifecycle(self):

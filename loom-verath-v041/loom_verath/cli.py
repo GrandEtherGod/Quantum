@@ -17,6 +17,12 @@ def _print(value: Any) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
 
 
+def _report(value: Any, valid: bool) -> int:
+    """Print a check's report. Exit code 4 means it found a problem, as in anchor-verify; 2 means it could not run."""
+    _print(value)
+    return 0 if valid else 4
+
+
 def _load_credential(runtime: LoomVerathRuntime, cert_id: str, key_path: str):
     from .agent_identity import AgentCredential
 
@@ -265,7 +271,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "pet-apply":
             _print(CodePetWorkspace(Path(args.workspace)).apply(args.proposal_id, actor=args.actor, timeout_seconds=args.timeout, require_network_isolation=args.require_network_isolation))
         elif args.command == "pet-verify":
-            _print(CodePetWorkspace(Path(args.workspace)).verify())
+            report = CodePetWorkspace(Path(args.workspace)).verify()
+            return _report(report, report["valid"])
         elif args.command == "pet-serve":
             from .service import build_server
 
@@ -347,20 +354,26 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command in AGENT_COMMANDS:
                 from .agent_cli import run as run_agents
 
-                _print(run_agents(runtime, args))
+                result = run_agents(runtime, args)
+                if args.command == "registry" and args.registry_command == "replay":
+                    return _report(result, result["valid"])
+                _print(result)
             elif args.command == "agent-cert":
-                _print(_agent_cert(runtime, args))
+                result = _agent_cert(runtime, args)
+                if args.cert_command == "verify":
+                    return _report(result, result["valid"])
+                _print(result)
             elif args.command == "replay-loop":
                 from .agent_loop import replay_loop as _replay_loop
 
                 _print(_replay_loop(runtime, args.loop_id))
             elif args.command == "replay":
-                _print(runtime.replay(args.session_id))
+                report = runtime.replay(args.session_id)
+                # output_match is None when a session cannot be compared, which is not a mismatch.
+                return _report(report, report["ledger_chain_valid"] and report["output_match"] is not False)
             elif args.command == "verify":
                 report = runtime.verify()
-                _print(report)
-                if not report["valid"]:
-                    return 4  # as anchor-verify does; 2 means the command itself failed
+                return _report(report, report["valid"])
             elif args.command == "anchor-seal":
                 from .anchors import CustodyStore, LocalKeySigner, seal
 

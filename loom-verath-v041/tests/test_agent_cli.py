@@ -5,6 +5,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from loom_verath.cli import main
 
@@ -30,6 +31,11 @@ class AgentCliTests(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(code, main(["--data-dir", str(self.root / "data"), *args]), out.getvalue())
         return json.loads(out.getvalue())
+
+    def edit(self, sql):
+        database = next(path for path in (self.root / "data").iterdir() if path.suffix in {".db", ".sqlite", ".sqlite3"})
+        with contextlib.closing(sqlite3.connect(database)) as connection, connection:
+            self.assertEqual(1, connection.execute(sql).rowcount)
 
     def work(self):
         return "--key-dir", self.keys, "--workspace", str(self.root / "work")
@@ -67,11 +73,31 @@ class AgentCliTests(unittest.TestCase):
 
     def test_verify_exits_4_when_the_record_was_changed(self):
         self.assertTrue(self.call("verify")["valid"])
-        database = next(path for path in (self.root / "data").iterdir() if path.suffix in {".db", ".sqlite", ".sqlite3"})
-        with contextlib.closing(sqlite3.connect(database)) as connection, connection:
-            connection.execute("UPDATE ledger SET actor='someone else' WHERE seq=3")
+        self.edit("UPDATE ledger SET actor='someone else' WHERE seq=3")
         report = self.call("verify", code=4)
         self.assertEqual((False, 3), (report["valid"], report["ledger"]["failed_seq"]))
+
+    def test_registry_replay_exits_4_when_an_entry_was_changed(self):
+        self.assertTrue(self.call("registry", "replay")["valid"])
+        self.edit(f"UPDATE agent_registry_entries SET status='active' WHERE entry_id='{BOTIS}'")
+        self.assertIn(BOTIS, self.call("registry", "replay", code=4)["problems"][0])
+
+    def test_agent_cert_verify_exits_4_when_not_valid(self):
+        cert = self.call("agent-cert", "issue", "worker", "--action", "step.analysis", "--key-out", str(self.root / "w.pem"))["certificate"]["cert_id"]
+        self.assertTrue(self.call("agent-cert", "verify", cert, "--action", "step.analysis")["valid"])
+        self.assertFalse(self.call("agent-cert", "verify", cert, "--action", "step.build", code=4)["valid"])
+        self.call("agent-cert", "revoke", cert, "--reason", "test")
+        self.assertEqual("revoked", self.call("agent-cert", "verify", cert, code=4)["reason"])
+
+    def test_replay_exits_4_on_a_mismatch_or_a_broken_ledger(self):
+        session = self.call("run", "analyze the state", "--mode", "analysis")["session_id"]
+        report = self.call("replay", session)
+        self.assertEqual((True, True), (report["output_match"], report["ledger_chain_valid"]))
+        for change, code in (({"output_match": False}, 4), ({"output_match": None, "deterministic": False}, 0)):
+            with self.subTest(change), mock.patch("loom_verath.cli.LoomVerathRuntime.replay", return_value={**report, **change}):
+                self.call("replay", session, code=code)
+        self.edit("UPDATE ledger SET actor='someone else' WHERE seq=3")
+        self.assertFalse(self.call("replay", session, code=4)["ledger_chain_valid"])
 
     def test_team_run(self):
         self.ratify("goetia.20.purson", BOTIS, "goetia.32.asmoday", "goetia.72.andromalius")
