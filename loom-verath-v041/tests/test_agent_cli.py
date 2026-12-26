@@ -99,6 +99,18 @@ class AgentCliTests(unittest.TestCase):
         self.edit("UPDATE ledger SET actor='someone else' WHERE seq=3")
         self.assertFalse(self.call("replay", session, code=4)["ledger_chain_valid"])
 
+    def test_replay_loop_exits_4_on_a_problem_and_2_when_it_cannot_replay(self):
+        loop = self.call("agent", "analyze the state; summarize the ledger")["loop_id"]
+        report = self.call("replay-loop", loop)
+        self.assertEqual((True, True), (report["all_deterministic_steps_match"], report["ledger_chain_valid"]))
+        with mock.patch("loom_verath.agent_loop.replay_loop", return_value={**report, "all_deterministic_steps_match": False}):
+            self.call("replay-loop", loop, code=4)
+        with mock.patch("loom_verath.agent_loop.replay_loop", return_value={"loop_id": loop, "found": True, "complete": False, "steps": []}):
+            self.call("replay-loop", loop, code=2)
+        self.assertFalse(self.call("replay-loop", "no-such-loop", code=2)["found"])
+        self.edit("UPDATE ledger SET actor='someone else' WHERE seq=3")
+        self.assertFalse(self.call("replay-loop", loop, code=4)["ledger_chain_valid"])
+
     def test_team_run(self):
         self.ratify("goetia.20.purson", BOTIS, "goetia.32.asmoday", "goetia.72.andromalius")
         plan = {"name": "Due diligence", "steps": [

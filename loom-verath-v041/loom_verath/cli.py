@@ -366,7 +366,11 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "replay-loop":
                 from .agent_loop import replay_loop as _replay_loop
 
-                _print(_replay_loop(runtime, args.loop_id))
+                report = _replay_loop(runtime, args.loop_id)
+                if not report["complete"]:
+                    _print(report)
+                    return 2  # unknown or unfinished loop: nothing could be checked
+                return _report(report, report["ledger_chain_valid"] and report["all_deterministic_steps_match"])
             elif args.command == "replay":
                 report = runtime.replay(args.session_id)
                 # output_match is None when a session cannot be compared, which is not a mismatch.

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `verify`, `pet-verify`, `agent-cert verify`, `registry replay` and `replay` now exit with code 4 when they find a problem. They used to report it only in their output and exit 0. Suite: 272 tests.
+- `verify`, `pet-verify`, `agent-cert verify`, `registry replay`, `replay` and `replay-loop` now exit with code 4 when they find a problem. They used to report it only in their output and exit 0. `replay-loop` exits 2 for an unknown or unfinished loop. Suite: 273 tests.
 
 - Added the agent registry in `agent_registry.py`: 72 catalogue agents plus the planner, all dormant until approved with an owner-held ring key. See `docs/AGENT_REGISTRY.md`.
 - Added governed sessions in `agent_sessions.py`: seven gates, hard session and worker limits, a certificate per session that is revoked at the end, and a sweep for expired work. See `docs/AGENT_SESSIONS.md`.
