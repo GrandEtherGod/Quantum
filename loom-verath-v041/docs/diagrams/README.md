@@ -64,12 +64,12 @@ The four new tables are registry entries, sessions, approvals and quarantine. Th
 
 ## 11. Trust boundaries
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="11-trust-boundaries-dark.svg"><img alt="Trust boundaries. The ring stays with you. The runtime, keys and records stay on this computer. Files and model output are untrusted data. A model provider sees text only if you turn it on and sign. The process boundary is not an operating system sandbox." src="11-trust-boundaries-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="11-trust-boundaries-dark.svg"><img alt="Trust boundaries. The ring stays with you. The runtime, keys and records stay on this computer. Files and model output are untrusted data. A model provider sees text only if you turn it on and sign. Offline agents work in a separate process with no files, network or keys." src="11-trust-boundaries-light.svg"></picture>
 
-The ring stays with you. The runtime, keys and records stay on this computer. Files and model output are untrusted data. A model provider sees text only if you turn it on and sign. The process boundary is not an operating system sandbox.
+The ring stays with you. The runtime, keys and records stay on this computer. Files and model output are untrusted data. A model provider sees text only if you turn it on and sign. Offline agents work in a separate process with no files, network or keys.
 
 ## 12. Build and deployment
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="12-build-and-deployment-dark.svg"><img alt="Build and deployment. The package has 44 modules and one dependency. GitHub tests each change on three Python versions, then builds a wheel. The reference stage exists. The pilot, controlled production and CHORUS stages are proposed or research only." src="12-build-and-deployment-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="12-build-and-deployment-dark.svg"><img alt="Build and deployment. The package has 46 modules and one dependency. GitHub tests each change on three Python versions, then builds a wheel. The reference stage exists. The pilot, controlled production and CHORUS stages are proposed or research only." src="12-build-and-deployment-light.svg"></picture>
 
-The package has 44 modules and one dependency. GitHub tests each change on three Python versions, then builds a wheel. The reference stage exists. The pilot, controlled production and CHORUS stages are proposed or research only.
+The package has 46 modules and one dependency. GitHub tests each change on three Python versions, then builds a wheel. The reference stage exists. The pilot, controlled production and CHORUS stages are proposed or research only.

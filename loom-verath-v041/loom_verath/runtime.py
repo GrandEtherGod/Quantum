@@ -17,6 +17,7 @@ from .evaluator import OuroborosEvaluator
 from .four_gates import FourGates
 from .harm_gate import HarmGate, ModelHarmJudge
 from .identity import IdentityLineage
+from .keystore import KeyLocked, Passphrase, is_sealed
 from .layers import LayerRegistry
 from .ledger import ChronoScribeLedger
 from .memory import ChrysalisMemory
@@ -41,9 +42,11 @@ class LoomVerathRuntime:
         model_consent: bool = False,
         harm_judge: ModelHarmJudge | None = None,
         agent_registry: bool = False,
+        key_passphrase: Passphrase = None,
     ):
         self.data_dir = Path(data_dir).expanduser().resolve()
         self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.key_passphrase = key_passphrase
         self.database = Database(self.data_dir / "loom_verath.sqlite3")
         self.ledger = ChronoScribeLedger(self.database)
         self.state = StateStore(self.database, self.ledger)
@@ -57,15 +60,19 @@ class LoomVerathRuntime:
         self.classifier = ConceptClassifier(self.config_dir, **classifier_kwargs)
         self.bridge_registry = BridgeContractRegistry(self.database, self.config_dir)
         self.layers = LayerRegistry(self.config_dir)
-        self.identity = IdentityLineage(
-            self.data_dir, self.database, self.state, self.ledger
-        )
+        try:
+            self.identity = IdentityLineage(
+                self.data_dir, self.database, self.state, self.ledger, key_passphrase
+            )
+        except KeyLocked:
+            self.database.close()
+            raise
         self.identity.ensure_baseline(self.config_root)
         self.checkpointer = self._attach_checkpointer()
         self.agent_certs = AgentCertificateAuthority(
             self.database, self.ledger, self.identity, self.state
         )
-        self.memory = ChrysalisMemory(self.data_dir, self.database, self.ledger)
+        self.memory = ChrysalisMemory(self.data_dir, self.database, self.ledger, key_passphrase)
         self.gates = FourGates()
         self.phitheta = PhiThetaEngine()
         self.capabilities = CapabilityBroker(self.database, self.ledger)
@@ -100,6 +107,11 @@ class LoomVerathRuntime:
             from .agent_registry import AgentRegistry
 
             self.agent_registry = AgentRegistry(self)
+
+    @property
+    def keys_sealed(self) -> bool:
+        """Are this runtime's own key files encrypted? New agent keys follow this."""
+        return all(is_sealed(path.read_bytes()) for path in (self.identity.private_key_path, self.memory.key_path))
 
     def _attach_checkpointer(self) -> LedgerCheckpointer:
         """Seal periodic Ed25519-signed ledger checkpoints with the identity key."""

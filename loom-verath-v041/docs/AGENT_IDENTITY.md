@@ -62,7 +62,8 @@ loom-verath agent-cert list
 
 ## Limits
 
-- The anchor key is a plaintext PEM on the same host as the database. Moving
+- The anchor key is on the same host as the database. `keys protect` encrypts
+  it with a passphrase, but it is in memory while the runtime is open. Moving
   it off host (the planned Cloud KMS signer) is what makes the anchor
   meaningful against a host compromise.
 - Agent ids are local labels; there is no cross-runtime trust or gossip yet.

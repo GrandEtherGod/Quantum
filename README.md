@@ -311,9 +311,9 @@ live model inside it — intelligence present, depth still to come.
   is offline-tested only. It has not run with a live model, and no
   multi-step benchmark has been sealed, so the capability index is unchanged.
 - The agent layer is governance, not intelligence, so the capability index is
-  unchanged. Its boundary is inside one process rather than an OS sandbox, its
-  drafting agents have not run with a live model, and it has had no
-  independent security review.
+  unchanged. Its offline agents work in a sandbox, but its gates, planner
+  and drafting agents run in the main process, its drafting agents have not
+  run with a live model, and it has had no independent security review.
 - Agent identity certificates are implemented locally (signed, scoped,
   delegable, revocable; see `loom-verath-v041/docs/AGENT_IDENTITY.md`), but
   their trust anchor is the same on-host lineage key, so they share the

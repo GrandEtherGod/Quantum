@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Each offline agent job now runs in its own process with no files, network, keys or privileges (`agent_sandbox.py`). The isolation level is sealed in the ledger and shown by `session show`. `--sandbox required` refuses anything less than full isolation. The planner, drafting agents and team leads still run in the main process.
+- Key files can be encrypted with a passphrase (`keystore.py`). **`ring-init` now does this by default and asks for two passphrases**; scripts must set `LOOM_VERATH_PASSPHRASE` and `LOOM_VERATH_RING_PASSPHRASE`, or pass `--plaintext-keys`. Existing setups keep working and can be encrypted with `keys protect`. New command `keys` (`status`, `protect`, `passwd`). Suite: 294 tests.
+
 - `verify`, `pet-verify`, `agent-cert verify`, `registry replay`, `replay` and `replay-loop` now exit with code 4 when they find a problem. They used to report it only in their output and exit 0. `replay-loop` exits 2 for an unknown or unfinished loop. Suite: 273 tests.
 
 - Added the agent registry in `agent_registry.py`: 72 catalogue agents plus the planner, all dormant until approved with an owner-held ring key. See `docs/AGENT_REGISTRY.md`.

@@ -36,6 +36,22 @@ A refusal is recorded and says which gate, why, the limit, what is in use and wh
 
 Agents read only the files you name, inside the workspace you give. Links, parent paths and oversized files are refused. The file's hash is fixed when the session opens, so a file that changes later stops the session.
 
+## Isolation
+
+Each of the 49 offline agents does its work in a separate process that lasts for one job. The process loads its code, shuts itself in, and only then receives the job as plain bytes. It never gets a path, a key or a handle on the runtime.
+
+| | `namespaces` (Linux) | `process` (fallback) |
+|---|---|---|
+| Files | None. Its whole filesystem is one empty read-only mount | Cannot open any. Could still rename or delete yours by path |
+| Network | None | Cannot open a connection |
+| Other processes | Cannot see or signal them | Could still signal yours |
+| Privileges | All dropped, and cannot be regained | Same on Linux |
+| Limits | 60 seconds, 1 GB of memory, 5 MB of output | Same, where the system supports them |
+
+`session show` gives the level as `isolation`, and it is sealed in the ledger before the job is sent. Add `--sandbox required` to refuse any offline job that cannot have the full level. Some Linux systems, including recent Ubuntu, block it for ordinary users, and macOS does not have it.
+
+The planner, the 24 drafting agents and team leads are not sandboxed: they are the runtime's own code calling a loop, a model provider or other agents, and `isolation` is empty for them.
+
 ## Verdicts
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/08-supervision-dark.svg"><img alt="Supervision. An agent&#x27;s output goes to separate checking code. If it recomputes and agrees, the result is verified. If only a person can judge, it is escalated. If it disagrees, the output is encrypted and quarantined. Three failures suspend the agent." src="diagrams/08-supervision-light.svg"></picture>
@@ -64,7 +80,9 @@ loom-verath session run goetia.37.phenex text.draft \
 
 ## Limits
 
-- The boundary is in the program, not the operating system. Hostile code running inside the same process could bypass it.
+- There is no system-call filter, so a kernel bug could still let a sandboxed agent out.
+- Your files are also read by the main process, to validate the request and to check the result.
+- The planner, drafting agents and team leads run in the main process. Hostile code there could bypass every gate.
 - Bael finds emails, phone numbers, card numbers, IP addresses and key-like text. It does not find names, faces or postal addresses.
 - Checks catch wrong answers, wrong scope and changed files. They cannot prove that a fluent sentence is true.
 - No live model has been used with these agents, so the quality of drafts is unmeasured.

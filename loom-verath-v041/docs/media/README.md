@@ -15,6 +15,7 @@ If a video doesn't play on GitHub, download the file. Captions are also drawn in
 ## What you see
 
 - Terminal output was recorded from the program on 25 December 2026 (version 0.5.0), and is kept in [`source/recording.json`](source/recording.json). It is shortened: three dots mark each cut, and long lines are wrapped. The demo folder's path is shown as `~/demo`.
+- **Changed since:** `ring-init` now asks for two passphrases, and later commands ask for the one that protects this computer's keys. See [Protected keys](../AGENT_REGISTRY.md#protected-keys). The videos show the older version without them.
 - The install commands in chapter 2 are shown without their output.
 - Diagrams come from [`../diagrams/build.py`](../diagrams/build.py).
 - The videos claim no more than the [claims register](../CLAIMS_REGISTER.md): a tested prototype for one person on one computer.

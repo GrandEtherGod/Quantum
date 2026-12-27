@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from unittest import mock
 from loom_verath.cli import main
 
 BOTIS = "goetia.17.botis"
+KEYS, RING = "keys on this computer", "ring in my pocket"
 HAURES = "goetia.64.haures"
 
 
@@ -21,12 +23,16 @@ class AgentCliTests(unittest.TestCase):
         (self.root / "work").mkdir()
         (self.root / "work" / "r.txt").write_text("Revenue rose to 120.", encoding="utf-8")
         (self.root / "work" / "s.csv").write_text("id,expression,claimed\n1,100+20,120\n", encoding="utf-8")
+        secrets = mock.patch.dict(os.environ)
+        secrets.start()
+        self.addCleanup(secrets.stop)
         self.call("ring-init", "--key-out", self.ring)
 
     def tearDown(self):
         self.temp.cleanup()
 
-    def call(self, *args, code=0):
+    def call(self, *args, code=0, **secrets):
+        os.environ.update({"LOOM_VERATH_PASSPHRASE": KEYS, "LOOM_VERATH_RING_PASSPHRASE": RING, **secrets})
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(code, main(["--data-dir", str(self.root / "data"), *args]), out.getvalue())

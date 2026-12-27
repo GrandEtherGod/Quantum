@@ -15,7 +15,8 @@ A session may also be ``held`` (waiting for the ring), ``refused`` or
 
 An agent works under a short-lived child certificate limited to what the
 session needs. It never receives a path, only the files named in its scope.
-The isolation is logical: executors run in this process and are trusted code.
+Offline agents work in their own shut-in process (``agent_sandbox``). The planner,
+the drafting agents and team leads are glue code that runs in this process.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from typing import TYPE_CHECKING, Any, Callable, Mapping
 
 from .agent_identity import AgentCredential, _iso, _parse
 from .agent_registry import RatifierKey, RegistryDenied
+from .agent_sandbox import MODES, run_job
 from .errors import CapabilityDenied, InvariantViolation
 from .supervision import Check, CheckView, Supervisor, check_agent_loop
 from .utils import canonical_json, sha256_hex, utc_now
@@ -142,6 +144,15 @@ class SessionContext:
         self.authorize("ledger.read", "ledger")
         return self._manager.runtime
 
+    def run_sandboxed(self, key: tuple[str, str], inputs: dict[str, Any], files: Mapping[str, bytes],
+                      records: Mapping[str, list[dict[str, Any]]]) -> dict[str, Any]:
+        """Run one offline job in its own process and seal how well it was isolated."""
+        def seal(level: str) -> None:
+            self._manager.ledger.append("agent_session_isolated", {"isolation": level},
+                                        session_id=self.session_id, actor="agent_sessions")
+
+        return run_job(key, self.as_of, inputs, files, records, mode=self._manager.sandbox, on_level=seal)
+
     def loop_credential(self) -> AgentCredential:
         if self._kind != "loop" or self._credential is None:
             raise CapabilityDenied("Only the planner loop may hold its session key.")
@@ -195,7 +206,10 @@ class SessionManager:
         executors: Mapping[tuple[str, str], Executor] | None = None,
         checks: Mapping[tuple[str, str], Check] | None = None,
         teams_enabled: bool = False,
+        sandbox: str = "auto",
     ):
+        if sandbox not in MODES:
+            raise ValueError(f"sandbox must be one of {MODES}")
         if runtime.agent_registry is None:
             raise ValueError("Sessions need LoomVerathRuntime(agent_registry=True).")
         self.runtime = runtime
@@ -206,6 +220,7 @@ class SessionManager:
         self.cipher = runtime.memory.cipher
         self.workspace = Path(workspace).resolve() if workspace is not None else None
         self.teams_enabled = teams_enabled
+        self.sandbox = sandbox
         self.executors: dict[tuple[str, str], Executor] = {PLANNER_KEY: PLANNER_EXECUTOR, **(executors or {})}
         self.supervisor = Supervisor({PLANNER_KEY: check_agent_loop, **(checks or {})})
         self.sweep()
@@ -688,6 +703,10 @@ class SessionManager:
             "SELECT payload_json FROM ledger WHERE session_id=? AND event_type='agent_session_moved' ORDER BY seq DESC LIMIT 1",
             (session_id,),
         ).fetchone()
+        isolated = self.database.connection.execute(
+            "SELECT payload_json FROM ledger WHERE session_id=? AND event_type='agent_session_isolated' ORDER BY seq DESC LIMIT 1",
+            (session_id,),
+        ).fetchone()
         return {
             **{key: row[key] for key in (
                 "session_id", "entry_id", "capability", "state", "verdict", "workers", "parent_session_id",
@@ -695,6 +714,7 @@ class SessionManager:
             "files": [item["name"] for item in request["files"]],
             "holds": request["holds"],
             "reason": json.loads(last["payload_json"])["reason"],
+            "isolation": json.loads(isolated["payload_json"])["isolation"] if isolated else None,
             "output_approved": row["verdict"] == "escalated" and self._approved(session_id, "output", row["output_hash"] or ""),
         }
 

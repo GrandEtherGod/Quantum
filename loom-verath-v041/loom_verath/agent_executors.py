@@ -1,5 +1,8 @@
 """The offline agents: 49 narrow jobs, all deterministic, none with network access.
 
+``compute`` is the whole of an agent's work. It runs in a separate, shut-in
+process (``agent_sandbox``) and gets data only: no paths, keys or runtime.
+
 Each function does one job on the files and inputs named in the session. It
 returns plain data, never prose it made up. ``agent_checks`` recomputes every
 result with different code before the session can close as ``verified``.
@@ -16,10 +19,11 @@ import itertools
 import json
 import re
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal, localcontext
 from fractions import Fraction
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from .agent_jobs import (
     HEALTH_QUESTIONS,
@@ -38,7 +42,7 @@ from .agent_jobs import (
     load_records,
     load_table,
 )
-from .agent_sessions import OPEN_STATES, Executor, SessionContext, WorkRefused
+from .agent_sessions import OPEN_STATES, Executor, SessionContext, WorkRefused, decode
 from .utils import canonical_json, sha256_hex
 
 Key = tuple[str, str]
@@ -723,9 +727,7 @@ def _trace(ctx, params):
                                   "line_sha256": sha256_hex(line), "date": dated.group() if dated else None})
     events = []
     if params["include_ledger"]:
-        for row in ctx.ledger_runtime().database.connection.execute(
-            "SELECT seq, recorded_at, event_type, event_hash, payload_json FROM ledger WHERE recorded_at<? ORDER BY seq", (ctx.as_of,)
-        ):
+        for row in ctx.records["ledger"]:
             if term in row["payload_json"].casefold():
                 total += 1
                 if len(events) < 500:
@@ -808,9 +810,8 @@ def _citations(ctx, params):
 
 @custom_job("goetia.58.amy", "access.review")
 def _access(ctx, params):
-    connection = ctx.ledger_runtime().database.connection
     certificates = []
-    for row in connection.execute("SELECT * FROM agent_certificates WHERE issued_at<? ORDER BY cert_id", (ctx.as_of,)):
+    for row in ctx.records["certificates"]:
         status = "live"
         if row["revoked_at"] is not None and row["revoked_at"] < ctx.as_of:
             status = "revoked"
@@ -821,7 +822,7 @@ def _access(ctx, params):
     sessions = [
         {"session_id": row["session_id"], "entry_id": row["entry_id"],
          "status": "closed" if row["closed_at"] is not None and row["closed_at"] < ctx.as_of else "open"}
-        for row in connection.execute("SELECT * FROM agent_sessions WHERE opened_at<? ORDER BY session_id", (ctx.as_of,))
+        for row in ctx.records["sessions"]
     ]
     totals = {name: sum(item["status"] == name for item in certificates) for name in ("live", "expired", "revoked")}
     return {"as_of": ctx.as_of, "certificates": certificates, "sessions": sessions, "certificate_totals": totals}
@@ -829,11 +830,8 @@ def _access(ctx, params):
 
 @custom_job("goetia.33.gaap", "automation.recover")
 def _recover(ctx, params):
-    connection = ctx.ledger_runtime().database.connection
     latest: dict[str, dict[str, Any]] = {}
-    for row in connection.execute(
-        "SELECT session_id, payload_json FROM ledger WHERE event_type='agent_session_moved' AND recorded_at<? ORDER BY seq", (ctx.as_of,)
-    ):
+    for row in ctx.records["moves"]:
         latest[row["session_id"]] = json.loads(row["payload_json"])
     now = datetime.fromisoformat(ctx.as_of)
     before = (now - timedelta(minutes=params["older_than_minutes"])).astimezone(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
@@ -1106,20 +1104,63 @@ def _findings(found: list[Finding]) -> dict[str, Any]:
     }
 
 
-def _runner(key: Key):
-    job = JOBS[key]
+@dataclass(frozen=True)
+class JobView:
+    """All an agent's code can see: the named files, and any records it was handed."""
 
+    as_of: str
+    files: Mapping[str, bytes]
+    records: Mapping[str, list[dict[str, Any]]]
+
+    @property
+    def file_names(self) -> tuple[str, ...]:
+        return tuple(self.files)
+
+    def read(self, name: str) -> bytes:
+        return self.files[name]
+
+    def text(self, name: str) -> str:
+        return decode(self.files[name])
+
+
+def compute(key: Key, as_of: str, inputs: dict[str, Any], files: Mapping[str, bytes],
+            records: Mapping[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """Do one job. A pure function of its arguments."""
+    job = JOBS[key]
+    with localcontext() as context:
+        context.prec = 100
+        params, tables = job.load(inputs, files)
+        if key in _CUSTOM:
+            output = _CUSTOM[key](JobView(as_of, files, records), params)
+        else:
+            found, extras = _RECORDS[key](params, *tables)
+            output = {**_findings(found), "records_checked": sum(map(len, tables)), **extras}
+    return {**output, "limits": list(job.limits)}
+
+
+# The runtime records each job is handed, and nothing more. ? is the time the session opened.
+_RUNTIME_RECORDS: dict[str, dict[str, str]] = {
+    "provenance.trace": {
+        "ledger": "SELECT seq, recorded_at, event_type, event_hash, payload_json FROM ledger WHERE recorded_at<? ORDER BY seq"},
+    "access.review": {
+        "certificates": "SELECT cert_id, agent_id, not_after, revoked_at, body_json FROM agent_certificates WHERE issued_at<? ORDER BY cert_id",
+        "sessions": "SELECT session_id, entry_id, closed_at FROM agent_sessions WHERE opened_at<? ORDER BY session_id"},
+    "automation.recover": {
+        "moves": "SELECT session_id, payload_json FROM ledger WHERE event_type='agent_session_moved' AND recorded_at<? ORDER BY seq"},
+}
+
+
+def _runner(key: Key):
     def run(ctx: SessionContext, inputs: dict[str, Any]) -> dict[str, Any]:
         files = {name: ctx.read(name) for name in ctx.file_names}
-        with localcontext() as context:
-            context.prec = 100
-            params, tables = job.load(inputs, files)
-            if key in _CUSTOM:
-                output = _CUSTOM[key](ctx, params)
-            else:
-                found, extras = _RECORDS[key](params, *tables)
-                output = {**_findings(found), "records_checked": sum(map(len, tables)), **extras}
-        return {**output, "limits": list(job.limits)}
+        queries = _RUNTIME_RECORDS.get(key[1], {})
+        if key[1] == "provenance.trace" and not JOBS[key].load(inputs, files)[0]["include_ledger"]:
+            queries = {}
+        records = {}
+        for name, query in queries.items():
+            rows = ctx.ledger_runtime().database.connection.execute(query, (ctx.as_of,))
+            records[name] = [dict(row) for row in rows]
+        return ctx.run_sandboxed(key, inputs, files, records)
 
     return run
 
@@ -1137,16 +1178,13 @@ def _validator(key: Key):
     return validate
 
 
-_READS_LEDGER = {"provenance.trace", "access.review", "automation.recover"}
-
-
 def offline_executors() -> dict[Key, Executor]:
     """Every offline capability, ready for ``SessionManager(executors=...)``."""
     return {
         key: Executor(
             run=_runner(key),
             validate=_validator(key),
-            actions=("file.read", "ledger.read") if key[1] in _READS_LEDGER else ("file.read",),
+            actions=("file.read", "ledger.read") if key[1] in _RUNTIME_RECORDS else ("file.read",),
         )
         for key in JOBS
     }

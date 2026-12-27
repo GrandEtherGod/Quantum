@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from .db import Database
+from .keystore import Passphrase, load_or_create
 from .ledger import ChronoScribeLedger, GENESIS_HASH
 from .state import StateStore
 from .utils import canonical_json, sha256_hex, utc_now
@@ -23,6 +24,7 @@ class IdentityLineage:
         database: Database,
         state: StateStore,
         ledger: ChronoScribeLedger,
+        passphrase: Passphrase = None,
     ):
         self.data_dir = data_dir
         self.database = database
@@ -31,22 +33,19 @@ class IdentityLineage:
         self.key_dir = data_dir / "keys"
         self.key_dir.mkdir(parents=True, exist_ok=True)
         self.private_key_path = self.key_dir / "lineage_ed25519.pem"
-        self.private_key = self._load_or_create_key()
+        self.private_key = self._load_or_create_key(passphrase)
 
-    def _load_or_create_key(self) -> Ed25519PrivateKey:
-        if self.private_key_path.exists():
-            return serialization.load_pem_private_key(
-                self.private_key_path.read_bytes(), password=None
+    def _load_or_create_key(self, passphrase: Passphrase) -> Ed25519PrivateKey:
+        def make() -> bytes:
+            return Ed25519PrivateKey.generate().private_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PrivateFormat.PKCS8,
+                encryption_algorithm=serialization.NoEncryption(),
             )
-        private_key = Ed25519PrivateKey.generate()
-        encoded = private_key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption(),
+
+        return serialization.load_pem_private_key(
+            load_or_create(self.private_key_path, "lineage", make, passphrase), password=None
         )
-        self.private_key_path.write_bytes(encoded)
-        self.private_key_path.chmod(0o600)
-        return private_key
 
     @property
     def public_key_b64(self) -> str:

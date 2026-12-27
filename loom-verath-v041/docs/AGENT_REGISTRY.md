@@ -20,7 +20,25 @@ loom-verath registry ratify goetia.17.botis --ring /media/usb/ring.pem --key-dir
 
 - `ring-init` refuses to write the key inside the runtime's own data directory.
 - Replacing the ring needs a signature from the current one: `ring-init --key-out NEW --old-ring OLD`.
+- `ring-init` asks for two passphrases, one for the ring and one for this computer's keys. They must differ.
 - The first ring is trusted on first use, so run `ring-init` before anyone else can.
+
+## Protected keys
+
+Key files are encrypted with a passphrase of at least 12 characters (scrypt, then AES-256-GCM). `ring-init` does this for the ring and for the runtime's own two keys. New agent keys follow the runtime: if its keys are encrypted, theirs are too.
+
+```bash
+loom-verath keys status --key-dir ~/agent-keys     # what is encrypted
+loom-verath keys protect --key-dir ~/agent-keys    # encrypt an older setup
+loom-verath keys protect --ring /media/usb/ring.pem
+loom-verath keys passwd --key-dir ~/agent-keys     # change the passphrase
+```
+
+- **A lost passphrase cannot be recovered.** Without it the stored memories and results cannot be read again.
+- Once keys are encrypted, every command that opens the runtime needs the passphrase. It is asked for at the keyboard. For scripts, set `LOOM_VERATH_PASSPHRASE` and, for ring commands, `LOOM_VERATH_RING_PASSPHRASE`. `keys passwd` also reads `LOOM_VERATH_NEW_PASSPHRASE`, and replacing a ring reads `LOOM_VERATH_OLD_RING_PASSPHRASE`.
+- Give `keys passwd` the same `--key-dir` you use for agents, or those files keep the old passphrase. If it is interrupted, run it again.
+- Encrypting an existing file does not remove old copies from backups or the disk. If a plain key may have been copied, replace the key.
+- `ring-init --plaintext-keys` keeps the old behaviour.
 
 ## Rules
 
@@ -67,4 +85,4 @@ Each agent performs one or two narrow jobs, not everything its entry lists. Anyt
 
 - The ring protects you only if its private key is kept off this computer.
 - The runtime's own signing key is still on the same host, which is the custody gap already listed in the README.
-- Someone with write access to the database can break the registry. They cannot do it without `verify` reporting it, unless they also hold the runtime's key.
+- Someone with write access to the database can break the registry. They cannot do it without `verify` reporting it, unless they also hold the runtime's key and its passphrase.

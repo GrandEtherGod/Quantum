@@ -15,6 +15,10 @@ These are compact engineering decisions, not hidden reasoning or claims of immut
 | D-011 | Keep multi-agent work deferred; build open-ended coordination; build fixed-plan teams | Fixed-plan teams, off by default, labelled BRIDGE / RESEARCH. **Decision by the owner**, changing README §10 | Lets agents combine checked results without lending each other power | Single-runtime security review is still outstanding; no benefit measured |
 | D-012 | Commit the planning document; commit only functional data | Only the catalogue data | The planning document holds personal and commercial material | Source discrepancies are recorded in AGENT_REGISTRY.md |
 
+| D-013 | Keep the ten governing invariants; use a shorter list | Ten, as listed in README §3. **Decision by the owner** | One rule set for every build | None of the ten has had an independent security review |
+| D-014 | Trust agent code in the main process; a container per agent; one shut-in process per job | One process per job, using only what Linux and Python provide | No new dependency, about a tenth of a second per job, and testable with hostile code | Weaker fallback where namespaces are blocked; it is recorded, and `--sandbox required` refuses it |
+| D-015 | Plain key files; the operating system's keychain; passphrase encryption | Passphrase encryption, on by default from `ring-init` | Works the same on every system | A lost passphrase cannot be recovered |
+
 ## Lane record
 
 - **Forge — verified in this release:** typed proposals, file hashes, approval transitions, atomic affected-file writes, fixed tests, rollback, local journal verification, schema migration, loopback API, and offline provider fixture.
